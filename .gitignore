@@ -30,3 +30,9 @@ coverage/
 scratch.ts
 
 todo.md
+
+# Ratings pipeline cache / venv (apps/server/db/ratings)
+apps/server/db/ratings/data/
+apps/server/db/ratings/.venv/
+apps/server/db/ratings/fitted_ratings.json
+__pycache__/
