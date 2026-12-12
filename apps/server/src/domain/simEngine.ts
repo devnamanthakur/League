@@ -100,7 +100,8 @@ function hashSeed(rngSeed:string,fixtureId:string){
 }
 
 
-function simulateFixture(rngSeed:string,fixtureId:string,home:SimRatings,away:SimRatings){
+//main function which gives the outcome of the fixture between AI vs AI match 
+function simulateMatch(rngSeed:string,fixtureId:string,home:SimRatings,away:SimRatings){
     const seed = hashSeed(rngSeed,fixtureId);
     const random=mulberry32(seed);
 
