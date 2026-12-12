@@ -53,6 +53,8 @@ export function clamp(value:number,min:number,max:number):number{
 return Math.min(max,Math.max(min,value))  
 }
 
+
+//this function generates the expected goals between two teams 
 export function expectedGoals(home:SimRatings,away:SimRatings):expectedGoalOutcome{
     const homeAtt=clamp(home.attackRating,1,100);
     const homeDef=clamp(home.defenseRating,1,100);
@@ -67,7 +69,7 @@ export function expectedGoals(home:SimRatings,away:SimRatings):expectedGoalOutco
     const homeExponent=GAMMA*((homeAtt-75)-(awayDef-75))/RATING_SCALE +K_MIDFIELD*midDiff/RATING_SCALE
     const homeXgRaw=BASE_HOME_XG*Math.exp(homeExponent) 
 
-    const awayExponent= GAMMA*((awayAtt-75)-(homeDef-75))/RATING_SCALE+K_MIDFIELD*midDiff/RATING_SCALE
+    const awayExponent= GAMMA*((awayAtt-75)-(homeDef-75))/RATING_SCALE-K_MIDFIELD*midDiff/RATING_SCALE
     const awayXgRaw=BASE_AWAY_XG*Math.exp(awayExponent) 
 
     const homeXg:number=clamp(homeXgRaw,XG_MIN,XG_MAX); //expected goals for the home team 
@@ -75,5 +77,6 @@ export function expectedGoals(home:SimRatings,away:SimRatings):expectedGoalOutco
 
     return {homeXg,awayXg}
 }
+
 
 
