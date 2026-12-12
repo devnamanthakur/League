@@ -22,15 +22,6 @@ export const INVITE_CODE_ALPHABET="abcdefghjkmnpqrstuvwxyz23456789";
 
 export const alphabet =new Set(INVITE_CODE_ALPHABET);
 
-
-export const MIDFIELD_REFERENCE=75;
-export const K_MIDFIELD=0.5;
-export const MID_EDGE_MIN=0.7;
-export const MID_EDGE_MAX=1.3;
-export const XG_MIN =0.15;
-export const XG_MAX=4.5;        
-
-
 export type JsonValue =
   | string
   | number
