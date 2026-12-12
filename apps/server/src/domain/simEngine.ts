@@ -4,20 +4,20 @@
 import type { SeasonTeam } from "@league/shared";
 
 
-const BASE_HOME_XG = 1.4865 //expected goals for an average home team 
-const BASE_AWAY_XG = 1.1774 //expected goals for an average away team
-const GAMMA        = 0.4477 //how much better attack VS worse defense matters
-const K_MIDFIELD   = 0.4487 //how much does midfield control tilt the match toward one side 
-const RATING_SCALE = 30   //defines what is an huge gap for the formula we are going to apply
-const XG_MIN       = 0.15 //this for the minimum chance for a team that is way worse than the other so that it doesnt get absurd
-const XG_MAX       = 4.5   //this is also for the same reason so that even the worst matchup doesnt result in like absurd number of goals
+export const BASE_HOME_XG = 1.4865 //expected goals for an average home team 
+export const BASE_AWAY_XG = 1.1774 //expected goals for an average away team
+export const GAMMA        = 0.4477 //how much better attack VS worse defense matters
+export const K_MIDFIELD   = 0.4487 //how much does midfield control tilt the match toward one side 
+export const RATING_SCALE = 30   //defines what is an huge gap for the formula we are going to apply
+export const XG_MIN       = 0.15 //this for the minimum chance for a team that is way worse than the other so that it doesnt get absurd
+export const XG_MAX       = 4.5   //this is also for the same reason so that even the worst matchup doesnt result in like absurd number of goals
 
 type expectedGoalOutcome={
     homeXg:number;  //expected goals of the home team 
     awayXg:number   //expected goals of the away team
 }
 
-type SimRatings=Pick<SeasonTeam,"attackRating" |"defenseRating"|"midfieldRating">\
+type SimRatings=Pick<SeasonTeam,"attackRating" |"defenseRating"|"midfieldRating">
 
 type simulateOutcome={
     homeGoals:number;
@@ -40,7 +40,7 @@ export function mulberry32(seed:number):()=>number{
 //here lambda->avgGoals 
 //converts the decimal goals to integer
 export function poissonSample(avgGoals:number,random:()=>number):number{
-    if(avgGoals<=0){
+    if(!(avgGoals>0)){
         return 0;
     }
     const limit =Math.exp(-avgGoals)
@@ -101,11 +101,11 @@ function hashSeed(rngSeed:string,fixtureId:string){
 
 
 //main function which gives the outcome of the fixture between AI vs AI match 
-function simulateMatch(rngSeed:string,fixtureId:string,home:SimRatings,away:SimRatings){
-    const seed = hashSeed(rngSeed,fixtureId);
+export function generateScoreline(input:{rngSeed:string,fixtureId:string,home:SimRatings,away:SimRatings}):simulateOutcome{
+    const seed = hashSeed(input.rngSeed,input.fixtureId);
     const random=mulberry32(seed);
 
-    const {homeXg,awayXg}=expectedGoals(home,away);  //destructuring the expected goals of home team and away team 
+    const {homeXg,awayXg}=expectedGoals(input.home,input.away);  //destructuring the expected goals of home team and away team 
 
     const homeGoals=poissonSample(homeXg,random);
     const awayGoals=poissonSample(awayXg,random);
