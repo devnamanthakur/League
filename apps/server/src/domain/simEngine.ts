@@ -17,7 +17,14 @@ type expectedGoalOutcome={
     awayXg:number   //expected goals of the away team
 }
 
-type SimRatings=Pick<SeasonTeam,"attackRating" |"defenseRating"|"midfieldRating">
+type SimRatings=Pick<SeasonTeam,"attackRating" |"defenseRating"|"midfieldRating">\
+
+type simulateOutcome={
+    homeGoals:number;
+    awayGoals:number;
+    homeXg:number;
+    awayXg:number;
+}
 
 //to turn seed into repeatable random numbers 
 export function mulberry32(seed:number):()=>number{
@@ -79,4 +86,29 @@ export function expectedGoals(home:SimRatings,away:SimRatings):expectedGoalOutco
 }
 
 
+//helper function to convert the rngSeed which is an string into an 32 bit number for the mulberry function 
+function hashSeed(rngSeed:string,fixtureId:string){
+    const encodedStr= `${rngSeed.length}#${rngSeed}#${fixtureId}`
+    let hash=2166136261;
 
+    for(let i=0;i<encodedStr.length;i++){
+        hash=hash^encodedStr.charCodeAt(i);  //(^) is an XOR operation 
+        hash=Math.imul(hash,16777619)
+    }
+
+    return hash >>> 0 //read it as an unassigned number
+}
+
+
+function simulateFixture(rngSeed:string,fixtureId:string,home:SimRatings,away:SimRatings){
+    const seed = hashSeed(rngSeed,fixtureId);
+    const random=mulberry32(seed);
+
+    const {homeXg,awayXg}=expectedGoals(home,away);  //destructuring the expected goals of home team and away team 
+
+    const homeGoals=poissonSample(homeXg,random);
+    const awayGoals=poissonSample(awayXg,random);
+
+    return {homeGoals,awayGoals,homeXg,awayXg}  //here we only needed the homeGoals and awayGoals for the results but Xg is also returned so that if the scoreline looks wrong we can debug 
+}
+ 
