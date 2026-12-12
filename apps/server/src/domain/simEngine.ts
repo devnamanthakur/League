@@ -16,3 +16,21 @@ export function mulberry32(seed:number):()=>number{
     };
 }
 
+//here lambda->avgGoals 
+export function poissonSample(avgGoals:number,random:()=>number):number{
+    if(avgGoals<=0){
+        return 0;
+    }
+    const limit =Math.exp(-avgGoals)
+    let k=0;
+    let p=1;
+
+    while(p>limit){
+        k++;
+        p=p*random();
+    }
+
+    return k-1;
+}
+
+
