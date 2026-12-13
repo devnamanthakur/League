@@ -162,11 +162,9 @@ export function validateCanJoin(Ci: JoinInput) {
   if (activeMembers == Ci.roster.length) {
     throw new ValidationError("ROSTER_PICK_FULL", "Roster is full there are no teams left to pick");
   }
-
 }
 
 export function validateTeamClaim(Ti: TeamClaimInput) {
-
   if (Ti.saveStatus != "lobby") {
     throw new ValidationError(
       "LOBBY_INACTIVE",
@@ -201,11 +199,9 @@ export function validateTeamClaim(Ti: TeamClaimInput) {
       "A team has already been picked and cannot be changed",
     );
   }
-
 }
 
 export function validateCanStart(Cs: StartInput) {
-
   const validTeamsIds = new Set(Cs.roster);
   if (Cs.saveStatus == "active") {
     throw new ValidationError("SAVE_NOT_LOBBY", "Save status is not lobby; it is active");

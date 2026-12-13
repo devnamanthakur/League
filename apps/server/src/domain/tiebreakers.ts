@@ -1,5 +1,4 @@
 export type HeadToHeadStats = {
-
   teamId: string;
   teamGoal: number;
   teamGoalAgainst: number;
@@ -66,7 +65,6 @@ export function buildMiniTable(
 }
 
 export type SeasonWideStats = {
-
   teamGoalsScored: number;
   teamGoalsConceded: number;
 };
