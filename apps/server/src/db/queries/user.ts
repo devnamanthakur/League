@@ -5,7 +5,6 @@ import { createSession, SESSION_COOKIE } from "../../utils/session.ts";
 import { ApiError } from "../../utils/ApiError.ts";
 
 export async function userSignUp(req: Request, res: Response) {
-
   const { email, password, name } = req.body;
 
   const userAlreadyExists = await query(`SELECT email,name FROM users WHERE email=$1`, [email]);
@@ -41,7 +40,6 @@ export async function userSignUp(req: Request, res: Response) {
 }
 
 export async function userSignIn(req: Request, res: Response) {
-
   const { email, password } = req.body;
 
   const { rows } = await query(`SELECT userId,passwordHash FROM users WHERE email = $1`, [email]);
