@@ -23,9 +23,7 @@ async function alreadyApplied(client: Client): Promise<Set<string>> {
 
 async function migrationFiles(): Promise<string[]> {
   const entries = await readdir(migrationsDir);
-  return entries
-    .filter((name) => name.endsWith(".sql"))
-    .sort();
+  return entries.filter((name) => name.endsWith(".sql")).sort();
 }
 
 async function applyOne(client: Client, file: string): Promise<void> {
@@ -33,7 +31,6 @@ async function applyOne(client: Client, file: string): Promise<void> {
 
   await client.query("BEGIN");
   try {
-
     await client.query(sql);
 
     await client.query(`INSERT INTO ${LEDGER} (filename) VALUES ($1)`, [file]);
@@ -74,5 +71,5 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
   console.error("Migration failed:", err);
-  process.exitCode = 1;
+  process.exitCode = 1; // non-zero so the CLI/CI reports failure
 });
