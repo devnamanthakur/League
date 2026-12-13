@@ -14,11 +14,7 @@ import {
   poissonSample,
 } from "./simEngine";
 
-function ratings(
-  attackRating: number,
-  defenseRating: number,
-  midfieldRating: number,
-) {
+function ratings(attackRating: number, defenseRating: number, midfieldRating: number) {
   return { attackRating, defenseRating, midfieldRating };
 }
 
@@ -184,9 +180,7 @@ describe("expectedGoals", () => {
   });
 
   it("stays finite and inside [XG_MIN, XG_MAX] at rating extremes", () => {
-    const extremes: Array<
-      [ReturnType<typeof ratings>, ReturnType<typeof ratings>]
-    > = [
+    const extremes: Array<[ReturnType<typeof ratings>, ReturnType<typeof ratings>]> = [
       [ratings(0, 0, 0), ratings(100, 100, 100)],
       [ratings(100, 100, 100), ratings(0, 0, 0)],
       [ratings(0, 100, 0), ratings(100, 0, 100)],
@@ -289,25 +283,13 @@ describe("favourite checks", () => {
   });
 
   it("makes City home favourites at about 65% wins over 10k sims", () => {
-    const { homeWinPct } = tallyOutcomes(
-      10_000,
-      CITY,
-      BRENTFORD,
-      "favourite-seed",
-      "c",
-    );
+    const { homeWinPct } = tallyOutcomes(10_000, CITY, BRENTFORD, "favourite-seed", "c");
     expect(homeWinPct).toBeGreaterThanOrEqual(62);
     expect(homeWinPct).toBeLessThanOrEqual(69);
   });
 
   it("keeps City favourites away at Brentford (about 49.8% away wins)", () => {
-    const { awayWinPct } = tallyOutcomes(
-      10_000,
-      BRENTFORD,
-      CITY,
-      "favourite-seed",
-      "r",
-    );
+    const { awayWinPct } = tallyOutcomes(10_000, BRENTFORD, CITY, "favourite-seed", "r");
     expect(awayWinPct).toBeGreaterThanOrEqual(47);
     expect(awayWinPct).toBeLessThanOrEqual(53);
   });
@@ -336,16 +318,8 @@ describe("favourite checks", () => {
         for (const awayTeam of teams) {
           if (homeTeam === awayTeam) continue;
           const xg = expectedGoals(
-            ratings(
-              homeTeam.attackRat,
-              homeTeam.defenseRat,
-              homeTeam.midfieldRat,
-            ),
-            ratings(
-              awayTeam.attackRat,
-              awayTeam.defenseRat,
-              awayTeam.midfieldRat,
-            ),
+            ratings(homeTeam.attackRat, homeTeam.defenseRat, homeTeam.midfieldRat),
+            ratings(awayTeam.attackRat, awayTeam.defenseRat, awayTeam.midfieldRat),
           );
           matches++;
           goalsSum += xg.homeXg + xg.awayXg;
@@ -359,8 +333,7 @@ describe("favourite checks", () => {
           }
           let drawProbability = 0;
           for (let k = 0; k <= 20; k++) {
-            drawProbability +=
-              poissonPmf(k, xg.homeXg) * poissonPmf(k, xg.awayXg);
+            drawProbability += poissonPmf(k, xg.homeXg) * poissonPmf(k, xg.awayXg);
           }
           drawProbabilitySum += drawProbability;
         }
