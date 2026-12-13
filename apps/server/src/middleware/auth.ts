@@ -7,7 +7,6 @@ export interface AuthRequest extends Request {
 }
 
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
-
   const token = req.cookies?.[SESSION_COOKIE] as string | undefined;
 
   const userId = verifySession(token);

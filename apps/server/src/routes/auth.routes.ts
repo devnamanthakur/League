@@ -20,7 +20,6 @@ router.post("/signUp", validate(signUpInput), async (req: Request, res: Response
 });
 
 router.get("/me", requireAuth, (req: Request, res: Response) => {
-
   const { user } = req as AuthRequest;
   res.status(200).json({ userId: user.id });
 });
