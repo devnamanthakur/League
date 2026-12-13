@@ -1,0 +1,10 @@
+{
+  "material-icon-theme.activeIconPack": "react_redux",
+  "material-icon-theme.rootFolders.associations": {
+    "react": "react-components"
+  },
+  "material-icon-theme.folders.associations": {
+    "components": "react-components",
+    "store": "redux-store"
+  }
+}

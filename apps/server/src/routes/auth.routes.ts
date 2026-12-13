@@ -7,28 +7,19 @@ import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
 
 const router: Router = Router();
 
-router.post(
-  "/logIn",
-  validate(logInInput),
-  async (req: Request, res: Response) => {
-    await userSignIn(req, res);
-  },
-);
+router.post("/logIn", validate(logInInput), async (req: Request, res: Response) => {
+  await userSignIn(req, res);
+});
 
 router.post("/logOut", (_req: Request, res: Response) => {
   userLogOut(res);
 });
 
-router.post(
-  "/signUp",
-  validate(signUpInput),
-  async (req: Request, res: Response) => {
-    await userSignUp(req, res);
-  },
-);
+router.post("/signUp", validate(signUpInput), async (req: Request, res: Response) => {
+  await userSignUp(req, res);
+});
 
 router.get("/me", requireAuth, (req: Request, res: Response) => {
-  // requireAuth has already verified the cookie and attached the id.
   const { user } = req as AuthRequest;
   res.status(200).json({ userId: user.id });
 });

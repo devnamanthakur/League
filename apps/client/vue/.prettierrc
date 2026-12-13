@@ -1,0 +1,6 @@
+{
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./src/css/index.css",
+  "printWidth": 100,
+  "vueIndentScriptAndStyle": true
+}

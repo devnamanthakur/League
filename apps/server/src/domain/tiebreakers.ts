@@ -1,10 +1,7 @@
-//tiebreaker for two teams
-
 export type HeadToHeadStats = {
-  //ID goal points
   teamId: string;
   teamGoal: number;
-  teamGoalAgainst: number; //goal conceded in the mini league
+  teamGoalAgainst: number;
   teamPoints: number;
 };
 
@@ -21,7 +18,6 @@ export type PointsConfig = {
   pointsDraw: number;
 };
 
-//building mini table for teams who are still tied after totalGoalDifference and totalPointsDifference
 export function buildMiniTable(
   matchesplayed: MatchPlayed[],
   tiedTeamIds: string[],
@@ -45,15 +41,14 @@ export function buildMiniTable(
     const home = table.get(m.homeTeamId);
     const away = table.get(m.awayTeamId);
 
-    if (!home || !away) continue; //if home and away are undefined
-    //goals
+    if (!home || !away) continue;
+
     home.teamGoal += m.homeGoals;
     away.teamGoal += m.awayGoals;
 
     home.teamGoalAgainst += m.awayGoals;
     away.teamGoalAgainst += m.homeGoals;
 
-    //points
     if (m.homeGoals > m.awayGoals) {
       home.teamPoints += pointsConfig.pointsWin;
       away.teamPoints += pointsConfig.pointsLoss;
@@ -68,28 +63,15 @@ export function buildMiniTable(
 
   return table;
 }
-//goals scored and conceded by both teams across season
+
 export type SeasonWideStats = {
-  //GoalScored GoalsConceded
   teamGoalsScored: number;
   teamGoalsConceded: number;
 };
 
 export type Ordering = -1 | 0 | 1;
-/*for deciding which team will win after the tibreaker function evaluates we will use -1,0,1 for this 
--1 ->team A is top
-1 ->team B is top 
-0 ->they are tied in the tiebreaker too move to the next tiebreaker
 
-we are using these as sort(A,B)=>tiebreaker1(a,b)|| tiebreaker2(a,b) will read -1 returning from tiebreaker function and will it put A above B 
-if it reads 1 then it will put B above A 
-and if it reads 0 it will move towards the next tiebreaker
-*/
-
-export function headToHeadGoalDifference(
-  a: HeadToHeadStats,
-  b: HeadToHeadStats,
-): Ordering {
+export function headToHeadGoalDifference(a: HeadToHeadStats, b: HeadToHeadStats): Ordering {
   const teamAdiff = a.teamGoal - a.teamGoalAgainst;
   const teamBdiff = b.teamGoal - b.teamGoalAgainst;
 
@@ -99,10 +81,7 @@ export function headToHeadGoalDifference(
   return 0;
 }
 
-export function headToHeadPointsDifference(
-  a: HeadToHeadStats,
-  b: HeadToHeadStats,
-): Ordering {
+export function headToHeadPointsDifference(a: HeadToHeadStats, b: HeadToHeadStats): Ordering {
   if (a.teamPoints > b.teamPoints) {
     return -1;
   }
@@ -112,10 +91,7 @@ export function headToHeadPointsDifference(
   return 0;
 }
 
-export function totalGoalDifference(
-  a: SeasonWideStats,
-  b: SeasonWideStats,
-): Ordering {
+export function totalGoalDifference(a: SeasonWideStats, b: SeasonWideStats): Ordering {
   const teamAGoalDiff: number = a.teamGoalsScored - a.teamGoalsConceded;
   const teamBGoalDiff: number = b.teamGoalsScored - b.teamGoalsConceded;
 
@@ -130,10 +106,7 @@ export function totalGoalDifference(
   return 0;
 }
 
-export function totalGoalScored(
-  a: SeasonWideStats,
-  b: SeasonWideStats,
-): Ordering {
+export function totalGoalScored(a: SeasonWideStats, b: SeasonWideStats): Ordering {
   if (a.teamGoalsScored > b.teamGoalsScored) {
     return -1;
   }
@@ -156,10 +129,7 @@ export function sortTiedTeams(
     .map((teamId) => miniTable.get(teamId))
     .filter((row): row is HeadToHeadStats => row !== undefined);
 
-  tiedRows.sort(
-    (a, b) =>
-      headToHeadPointsDifference(a, b) || headToHeadGoalDifference(a, b),
-  );
+  tiedRows.sort((a, b) => headToHeadPointsDifference(a, b) || headToHeadGoalDifference(a, b));
 
   return tiedRows;
 }

@@ -1,22 +1,11 @@
 import { Client, type QueryResult } from "pg";
-import {
-  PRESET_TEAM,
-  PRESET_COMPETITION,
-} from "../../../packages/shared/src/constants.ts";
-import type {
-  TeamSeed,
-  CompetitionSeed,
-} from "../../../packages/shared/src/constants.ts";
+import { PRESET_TEAM, PRESET_COMPETITION } from "../../../packages/shared/src/constants.ts";
+import type { TeamSeed, CompetitionSeed } from "../../../packages/shared/src/constants.ts";
 import { config } from "../src/config.ts";
 
 const connectionString = config.databaseUrl;
 
-// Each seeder returns the QueryResult. That is the real outcome signal: the
-// value is only meaningful because the function actually returns one.
-async function seedTeams(
-  client: Client,
-  teams: TeamSeed[],
-): Promise<QueryResult> {
+async function seedTeams(client: Client, teams: TeamSeed[]): Promise<QueryResult> {
   return client.query(
     `INSERT INTO team(name,attackRating,midfieldRating,defenseRating)
      SELECT * FROM unnest($1::text[],$2::int[],$3::int[],$4::int[])
@@ -51,19 +40,17 @@ async function main(): Promise<void> {
     const teams = await seedTeams(client, PRESET_TEAM);
     const competitions = await seedCompetition(client, PRESET_COMPETITION);
 
-    console.log(
-      `Seeded ${teams.rowCount} team(s) and ${competitions.rowCount} competition(s).`,
-    );
+    console.log(`Seeded ${teams.rowCount} team(s) and ${competitions.rowCount} competition(s).`);
     await client.query(`COMMIT`);
   } catch (error) {
-    await client.query(`ROLLBACK`); // rolling back if the transaction fails
-    throw error; // rethrow the original error so the real cause is not lost
+    await client.query(`ROLLBACK`);
+    throw error;
   } finally {
-    await client.end(); // closing the client
+    await client.end();
   }
 }
 
 main().catch((err) => {
   console.error("Seed failed:", err);
-  process.exitCode = 1; // exiting the code
+  process.exitCode = 1;
 });

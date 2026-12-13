@@ -14,7 +14,12 @@ loadEnv({ path: new URL("../.env", import.meta.url), quiet: true });
 function required(name: string): string {
   const value = process.env[name];
   if (value === undefined || value.trim() === "") {
-    throw new Error(`Missing required environment variable: ${name}`);
+    throw new Error(
+      `Missing required environment variable: ${name}. ` +
+        `Copy apps/server/.env.example to apps/server/.env and fill it in ` +
+        `(cp apps/server/.env.example apps/server/.env), ` +
+        `or export ${name} in your shell.`,
+    );
   }
   return value;
 }

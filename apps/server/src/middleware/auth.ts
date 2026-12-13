@@ -6,12 +6,7 @@ export interface AuthRequest extends Request {
   user: { id: string };
 }
 
-export function requireAuth(
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-): void {
-  // req.cookies is populated by cookieParser();
+export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
   const token = req.cookies?.[SESSION_COOKIE] as string | undefined;
 
   const userId = verifySession(token);
@@ -20,8 +15,7 @@ export function requireAuth(
     return next(new ApiError(401, "Unauthorized"));
   }
 
-  // Verified: attach the identity so downstream handlers can use req.user.
-  (req as AuthRequest).user = { id: userId }; //stroing the id in user to use it later
+  (req as AuthRequest).user = { id: userId };
 
   next();
 }

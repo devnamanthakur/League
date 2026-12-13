@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  TEAMS_PER_LEAGUE_MAX,
-  TEAMS_PER_LEAGUE_MIN,
-  type save_status,
-} from "@league/shared";
+import { TEAMS_PER_LEAGUE_MAX, TEAMS_PER_LEAGUE_MIN, type save_status } from "@league/shared";
 
 import {
   ValidationError,
@@ -41,10 +37,6 @@ function member(overrides: Partial<MemberSnapshot> = {}): MemberSnapshot {
   };
 }
 
-/**
- * Asserts that `fn` throws a ValidationError with the expected code.
- * Only the code is checked; messages are free to change.
- */
 function expectCode(fn: () => unknown, code: Validation_code): void {
   try {
     fn();
@@ -54,9 +46,7 @@ function expectCode(fn: () => unknown, code: Validation_code): void {
     return;
   }
 
-  throw new Error(
-    `Expected ValidationError with code "${code}" but nothing was thrown`,
-  );
+  throw new Error(`Expected ValidationError with code "${code}" but nothing was thrown`);
 }
 
 function makeCanJoinInput(overrides: Partial<CanJoinInput> = {}): CanJoinInput {
@@ -69,9 +59,7 @@ function makeCanJoinInput(overrides: Partial<CanJoinInput> = {}): CanJoinInput {
   };
 }
 
-function makeTeamClaimInput(
-  overrides: Partial<TeamClaimInput> = {},
-): TeamClaimInput {
+function makeTeamClaimInput(overrides: Partial<TeamClaimInput> = {}): TeamClaimInput {
   return {
     saveStatus: "lobby",
     userId: "user-1",
@@ -85,13 +73,9 @@ function makeTeamClaimInput(
   };
 }
 
-function makeCanStartInput(
-  overrides: Partial<CanStartInput> = {},
-): CanStartInput {
+function makeCanStartInput(overrides: Partial<CanStartInput> = {}): CanStartInput {
   const roster = teamIds(TEAMS_PER_LEAGUE_MIN);
-  const members = roster.map((teamId, index) =>
-    member({ userId: `user-${index + 1}`, teamId }),
-  );
+  const members = roster.map((teamId, index) => member({ userId: `user-${index + 1}`, teamId }));
 
   return {
     saveStatus: "lobby",
@@ -113,9 +97,7 @@ function makeSeasonConfig(overrides: Partial<Config> = {}): Config {
   };
 }
 
-function makeResultEntryInput(
-  overrides: Partial<ResultEntryInput> = {},
-): ResultEntryInput {
+function makeResultEntryInput(overrides: Partial<ResultEntryInput> = {}): ResultEntryInput {
   return {
     saveStatus: "active",
     fixture: { fixtureId: "fixture-1", seasonCompetitionId: "sc-1" },
@@ -132,9 +114,7 @@ function makeResultEntryInput(
   };
 }
 
-function makeUserResultInput(
-  overrides: Partial<ResultEntryInput> = {},
-): ResultEntryInput {
+function makeUserResultInput(overrides: Partial<ResultEntryInput> = {}): ResultEntryInput {
   return makeResultEntryInput({
     result: {
       source: "user",
@@ -161,29 +141,19 @@ describe("ValidationError", () => {
 
 describe("validateRosterSize", () => {
   it("accepts the minimum roster size", () => {
-    expect(() =>
-      validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MIN)),
-    ).not.toThrow();
+    expect(() => validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MIN))).not.toThrow();
   });
 
   it("accepts the maximum roster size", () => {
-    expect(() =>
-      validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MAX)),
-    ).not.toThrow();
+    expect(() => validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MAX))).not.toThrow();
   });
 
   it("rejects a roster smaller than the minimum", () => {
-    expectCode(
-      () => validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MIN - 1)),
-      "LEAGUE_TOO_SMALL",
-    );
+    expectCode(() => validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MIN - 1)), "LEAGUE_TOO_SMALL");
   });
 
   it("rejects a roster larger than the maximum", () => {
-    expectCode(
-      () => validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MAX + 1)),
-      "LEAGUE_FULL",
-    );
+    expectCode(() => validateRosterSize(teamIds(TEAMS_PER_LEAGUE_MAX + 1)), "LEAGUE_FULL");
   });
 });
 
@@ -197,39 +167,26 @@ describe("validateLobbyCapacity", () => {
   });
 
   it("rejects a lobby with only removed members", () => {
-    expectCode(
-      () => validateLobbyCapacity([member({ status: "removed" })], 2),
-      "EMPTY_LOBBY",
-    );
+    expectCode(() => validateLobbyCapacity([member({ status: "removed" })], 2), "EMPTY_LOBBY");
   });
 
   it("rejects more active members than roster spots", () => {
     expectCode(
-      () =>
-        validateLobbyCapacity(
-          [member(), member({ userId: "user-2", teamId: "team-2" })],
-          1,
-        ),
+      () => validateLobbyCapacity([member(), member({ userId: "user-2", teamId: "team-2" })], 1),
       "LOBBY_SIZE_EXCEEDED",
     );
   });
 
   it("accepts active members equal to the roster size", () => {
     expect(() =>
-      validateLobbyCapacity(
-        [member(), member({ userId: "user-2", teamId: "team-2" })],
-        2,
-      ),
+      validateLobbyCapacity([member(), member({ userId: "user-2", teamId: "team-2" })], 2),
     ).not.toThrow();
   });
 
   it("does not count removed members toward capacity", () => {
     expect(() =>
       validateLobbyCapacity(
-        [
-          member(),
-          member({ userId: "user-2", status: "removed", teamId: null }),
-        ],
+        [member(), member({ userId: "user-2", status: "removed", teamId: null })],
         1,
       ),
     ).not.toThrow();
@@ -241,21 +198,15 @@ describe("validateCanJoin", () => {
     expect(() => validateCanJoin(makeCanJoinInput())).not.toThrow();
   });
 
-  it.each(["active", "archived"] as const)(
-    "rejects joining a save that is %s",
-    (saveStatus) => {
-      expectCode(
-        () => validateCanJoin(makeCanJoinInput({ save_status: saveStatus })),
-        "LOBBY_INACTIVE",
-      );
-    },
-  );
+  it.each(["active", "archived"] as const)("rejects joining a save that is %s", (saveStatus) => {
+    expectCode(
+      () => validateCanJoin(makeCanJoinInput({ save_status: saveStatus })),
+      "LOBBY_INACTIVE",
+    );
+  });
 
   it("rejects a user who is already in the lobby", () => {
-    expectCode(
-      () => validateCanJoin(makeCanJoinInput({ userId: "user-1" })),
-      "ALREADYINLOBBY",
-    );
+    expectCode(() => validateCanJoin(makeCanJoinInput({ userId: "user-1" })), "ALREADYINLOBBY");
   });
 
   it("rejects a user who was removed from the lobby", () => {
@@ -273,14 +224,9 @@ describe("validateCanJoin", () => {
 
   it("rejects joining when active members fill the roster", () => {
     const roster = teamIds(TEAMS_PER_LEAGUE_MIN);
-    const members = roster.map((teamId, index) =>
-      member({ userId: `user-${index + 1}`, teamId }),
-    );
+    const members = roster.map((teamId, index) => member({ userId: `user-${index + 1}`, teamId }));
 
-    expectCode(
-      () => validateCanJoin(makeCanJoinInput({ members, roster })),
-      "ROSTER_PICK_FULL",
-    );
+    expectCode(() => validateCanJoin(makeCanJoinInput({ members, roster })), "ROSTER_PICK_FULL");
   });
 
   it("treats an empty roster as full (current behavior)", () => {
@@ -302,25 +248,17 @@ describe("validateCanJoin", () => {
 
   it("checks save status before duplicate membership", () => {
     expectCode(
-      () =>
-        validateCanJoin(
-          makeCanJoinInput({ save_status: "archived", userId: "user-1" }),
-        ),
+      () => validateCanJoin(makeCanJoinInput({ save_status: "archived", userId: "user-1" })),
       "LOBBY_INACTIVE",
     );
   });
 
   it("checks duplicate membership before roster capacity", () => {
     const roster = teamIds(TEAMS_PER_LEAGUE_MIN);
-    const members = roster.map((teamId, index) =>
-      member({ userId: `user-${index + 1}`, teamId }),
-    );
+    const members = roster.map((teamId, index) => member({ userId: `user-${index + 1}`, teamId }));
 
     expectCode(
-      () =>
-        validateCanJoin(
-          makeCanJoinInput({ userId: "user-1", members, roster }),
-        ),
+      () => validateCanJoin(makeCanJoinInput({ userId: "user-1", members, roster })),
       "ALREADYINLOBBY",
     );
   });
@@ -334,18 +272,12 @@ describe("validateTeamClaim", () => {
   it.each(["active", "archived"] as const)(
     "rejects claiming a team while the save is %s",
     (saveStatus) => {
-      expectCode(
-        () => validateTeamClaim(makeTeamClaimInput({ saveStatus })),
-        "LOBBY_INACTIVE",
-      );
+      expectCode(() => validateTeamClaim(makeTeamClaimInput({ saveStatus })), "LOBBY_INACTIVE");
     },
   );
 
   it("rejects a user who is not a member of the save", () => {
-    expectCode(
-      () => validateTeamClaim(makeTeamClaimInput({ userId: "user-3" })),
-      "NOT_IN_LOBBY",
-    );
+    expectCode(() => validateTeamClaim(makeTeamClaimInput({ userId: "user-3" })), "NOT_IN_LOBBY");
   });
 
   it("rejects a removed member", () => {
@@ -353,9 +285,7 @@ describe("validateTeamClaim", () => {
       () =>
         validateTeamClaim(
           makeTeamClaimInput({
-            members: [
-              member({ userId: "user-1", status: "removed", teamId: null }),
-            ],
+            members: [member({ userId: "user-1", status: "removed", teamId: null })],
           }),
         ),
       "LOBBY_INACTIVE",
@@ -363,10 +293,7 @@ describe("validateTeamClaim", () => {
   });
 
   it("rejects a team that is not in the roster", () => {
-    expectCode(
-      () => validateTeamClaim(makeTeamClaimInput({ teamId: "team-99" })),
-      "ROSTER_ABSENT",
-    );
+    expectCode(() => validateTeamClaim(makeTeamClaimInput({ teamId: "team-99" })), "ROSTER_ABSENT");
   });
 
   it("rejects a team already claimed by another active member", () => {
@@ -440,10 +367,7 @@ describe("validateTeamClaim", () => {
 
   it("checks save status before membership", () => {
     expectCode(
-      () =>
-        validateTeamClaim(
-          makeTeamClaimInput({ saveStatus: "archived", userId: "user-3" }),
-        ),
+      () => validateTeamClaim(makeTeamClaimInput({ saveStatus: "archived", userId: "user-3" })),
       "LOBBY_INACTIVE",
     );
   });
@@ -511,10 +435,7 @@ describe("validateCanStart", () => {
       member({ userId: `user-${index + 1}`, teamId: roster[0]! }),
     );
 
-    expectCode(
-      () => validateCanStart(makeCanStartInput({ members, roster })),
-      "DUPLICATE",
-    );
+    expectCode(() => validateCanStart(makeCanStartInput({ members, roster })), "DUPLICATE");
   });
 
   it("checks duplicates before team validity", () => {
@@ -523,10 +444,7 @@ describe("validateCanStart", () => {
       member({ userId: `user-${index + 1}`, teamId: "team-99" }),
     );
 
-    expectCode(
-      () => validateCanStart(makeCanStartInput({ members, roster })),
-      "DUPLICATE",
-    );
+    expectCode(() => validateCanStart(makeCanStartInput({ members, roster })), "DUPLICATE");
   });
 
   it("rejects an active member whose team is not in the roster", () => {
@@ -538,10 +456,7 @@ describe("validateCanStart", () => {
       }),
     );
 
-    expectCode(
-      () => validateCanStart(makeCanStartInput({ members, roster })),
-      "INVALID_TEAM",
-    );
+    expectCode(() => validateCanStart(makeCanStartInput({ members, roster })), "INVALID_TEAM");
   });
 
   it("rejects a lobby below the minimum number of active members", () => {
@@ -610,13 +525,12 @@ const ALLOWED_OPERATIONS: Record<save_status, readonly SaveOperations[]> = {
 };
 
 describe("assertOperationAllowed", () => {
-  const operationCases = (["lobby", "active", "archived"] as const).flatMap(
-    (status) =>
-      ALL_OPERATIONS.map((operation) => ({
-        status,
-        operation,
-        allowed: ALLOWED_OPERATIONS[status]?.includes(operation) ?? false,
-      })),
+  const operationCases = (["lobby", "active", "archived"] as const).flatMap((status) =>
+    ALL_OPERATIONS.map((operation) => ({
+      status,
+      operation,
+      allowed: ALLOWED_OPERATIONS[status]?.includes(operation) ?? false,
+    })),
   );
 
   it.each(operationCases)(
@@ -625,10 +539,7 @@ describe("assertOperationAllowed", () => {
       if (allowed) {
         expect(() => assertOperationAllowed(status, operation)).not.toThrow();
       } else {
-        expectCode(
-          () => assertOperationAllowed(status, operation),
-          "OPERATION_NOT_ALLOWED",
-        );
+        expectCode(() => assertOperationAllowed(status, operation), "OPERATION_NOT_ALLOWED");
       }
     },
   );
@@ -641,28 +552,21 @@ const ALLOWED_TRANSITIONS: Record<save_status, readonly save_status[]> = {
 };
 
 describe("assertStatusTransition", () => {
-  const transitionCases = (["lobby", "active", "archived"] as const).flatMap(
-    (from) =>
-      (["lobby", "active", "archived"] as const).map((to) => ({
-        from,
-        to,
-        allowed: ALLOWED_TRANSITIONS[from]?.includes(to) ?? false,
-      })),
+  const transitionCases = (["lobby", "active", "archived"] as const).flatMap((from) =>
+    (["lobby", "active", "archived"] as const).map((to) => ({
+      from,
+      to,
+      allowed: ALLOWED_TRANSITIONS[from]?.includes(to) ?? false,
+    })),
   );
 
-  it.each(transitionCases)(
-    "$from -> $to: $allowed",
-    ({ from, to, allowed }) => {
-      if (allowed) {
-        expect(() => assertStatusTransition(from, to)).not.toThrow();
-      } else {
-        expectCode(
-          () => assertStatusTransition(from, to),
-          "INVALID_TRANSITION",
-        );
-      }
-    },
-  );
+  it.each(transitionCases)("$from -> $to: $allowed", ({ from, to, allowed }) => {
+    if (allowed) {
+      expect(() => assertStatusTransition(from, to)).not.toThrow();
+    } else {
+      expectCode(() => assertStatusTransition(from, to), "INVALID_TRANSITION");
+    }
+  });
 });
 
 describe("validateSeasonConfig", () => {
@@ -672,47 +576,37 @@ describe("validateSeasonConfig", () => {
 
   it("accepts configs where win points equal draw and loss points", () => {
     expect(() =>
-      validateSeasonConfig(
-        makeSeasonConfig({ pointsWin: 1, pointsDraw: 1, pointsLoss: 1 }),
-      ),
+      validateSeasonConfig(makeSeasonConfig({ pointsWin: 1, pointsDraw: 1, pointsLoss: 1 })),
     ).not.toThrow();
   });
 
   it("rejects win points below draw points", () => {
     expectCode(
-      () =>
-        validateSeasonConfig(makeSeasonConfig({ pointsWin: 2, pointsDraw: 3 })),
+      () => validateSeasonConfig(makeSeasonConfig({ pointsWin: 2, pointsDraw: 3 })),
       "WRONG_CONFIG",
     );
   });
 
   it("rejects win points below loss points", () => {
     expectCode(
-      () =>
-        validateSeasonConfig(makeSeasonConfig({ pointsWin: 0, pointsLoss: 1 })),
+      () => validateSeasonConfig(makeSeasonConfig({ pointsWin: 0, pointsLoss: 1 })),
       "WRONG_CONFIG",
     );
   });
 
   it("rejects an empty tiebreaker list", () => {
-    expectCode(
-      () => validateSeasonConfig(makeSeasonConfig({ tiebreakers: [] })),
-      "WRONG_CONFIG",
-    );
+    expectCode(() => validateSeasonConfig(makeSeasonConfig({ tiebreakers: [] })), "WRONG_CONFIG");
   });
 
   it.each([0, -1])("rejects season number %i", (seasonNumber) => {
     expectCode(
-      () =>
-        validateSeasonConfig(makeSeasonConfig({ SeasonNumber: seasonNumber })),
+      () => validateSeasonConfig(makeSeasonConfig({ SeasonNumber: seasonNumber })),
       "WRONG_CONFIG",
     );
   });
 
   it("accepts season number 1", () => {
-    expect(() =>
-      validateSeasonConfig(makeSeasonConfig({ SeasonNumber: 1 })),
-    ).not.toThrow();
+    expect(() => validateSeasonConfig(makeSeasonConfig({ SeasonNumber: 1 }))).not.toThrow();
   });
 });
 
@@ -720,9 +614,7 @@ describe("validateRating", () => {
   const invalidRatings = [-1, 101, 1.5, Number.NaN, Number.POSITIVE_INFINITY];
 
   it("accepts the boundary values", () => {
-    expect(() =>
-      validateRating({ attackRat: 0, defenseRat: 100, midfieldRat: 50 }),
-    ).not.toThrow();
+    expect(() => validateRating({ attackRat: 0, defenseRat: 100, midfieldRat: 50 })).not.toThrow();
   });
 
   it.each(invalidRatings)("rejects attack rating %s", (attackRat) => {
@@ -757,18 +649,13 @@ describe("validateResultEntry", () => {
   });
 
   it("ignores the enterer for simulated results", () => {
-    expect(() =>
-      validateResultEntry(makeResultEntryInput({ enterer: member() })),
-    ).not.toThrow();
+    expect(() => validateResultEntry(makeResultEntryInput({ enterer: member() }))).not.toThrow();
   });
 
   it.each(["lobby", "archived"] as const)(
     "rejects entering results while the save is %s",
     (saveStatus) => {
-      expectCode(
-        () => validateResultEntry(makeResultEntryInput({ saveStatus })),
-        "LOBBY_INACTIVE",
-      );
+      expectCode(() => validateResultEntry(makeResultEntryInput({ saveStatus })), "LOBBY_INACTIVE");
     },
   );
 
@@ -814,10 +701,7 @@ describe("validateResultEntry", () => {
 
   it("rejects a fixture from a competition outside the current season", () => {
     expectCode(
-      () =>
-        validateResultEntry(
-          makeResultEntryInput({ currentCompetitionIds: ["sc-2"] }),
-        ),
+      () => validateResultEntry(makeResultEntryInput({ currentCompetitionIds: ["sc-2"] })),
       "NOT_IN_SEASON",
     );
   });
@@ -825,9 +709,7 @@ describe("validateResultEntry", () => {
   it("rejects a fixture that already has a result", () => {
     expectCode(
       () =>
-        validateResultEntry(
-          makeResultEntryInput({ existingResult: { fixtureId: "fixture-1" } }),
-        ),
+        validateResultEntry(makeResultEntryInput({ existingResult: { fixtureId: "fixture-1" } })),
       "RESULT_ALREADY_EXISTS",
     );
   });

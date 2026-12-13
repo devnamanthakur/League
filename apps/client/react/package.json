@@ -1,0 +1,41 @@
+{
+  "name": "@league/client-react",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "imports": {
+    "#components/*": "./src/components/*",
+    "#composables/*": "./src/composables/*",
+    "#store/*": "./src/store/*",
+    "#hooks/*": "./src/hooks/*",
+    "#css/*": "./src/css/*",
+    "#routes/*": "./src/routes/*",
+    "#assets/*": "./src/assets/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "type-check": "tsc -b",
+    "format": "prettier --write .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/geist-mono": "5.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.4",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.2"
+  }
+}

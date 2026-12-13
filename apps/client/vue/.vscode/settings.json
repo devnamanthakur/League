@@ -1,0 +1,10 @@
+{
+  "material-icon-theme.activeIconPack": "vue_vuex",
+  "material-icon-theme.rootFolders.associations": {
+    "vue": "vue"
+  },
+  "material-icon-theme.folders.associations": {
+    "components": "vue",
+    "store": "vuex-store"
+  }
+}

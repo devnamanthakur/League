@@ -1,46 +1,39 @@
-//this is used as a paraser when a user enters an input to check if it is right format or not 
+import * as z from "zod";
+import { INVITE_CODE_ALPHABET, INVITE_CODE_LENGTH, alphabet } from "./constants";
 
-import * as z from "zod"
-import { INVITE_CODE_ALPHABET,INVITE_CODE_LENGTH,alphabet } from "./constants"
+export const logInInput = z.object({
+  email: z.email(),
+  password: z.string().trim().min(8).max(25),
+});
 
-export const logInInput=z.object({
-    email:z.email(),
-    password:z.string().trim().min(8).max(25)
-})
+export const signUpInput = z.object({
+  name: z.string().trim().min(4).max(20),
+  email: z.email(),
+  password: z.string().trim().min(8).max(25),
+});
 
-export const signUpInput=z.object({
-    name:z.string().trim().min(4).max(20),
-    email:z.email(),
-    password:z.string().trim().min(8).max(25)
-})
+export const saveInput = z.object({
+  name: z.string().trim().min(4).max(20),
+  competitionId: z.uuid(),
+});
 
-export const saveInput =z.object({
-    name:z.string().trim().min(4).max(20),
-    competitionId:z.uuid()
-})
+export const resultInput = z.object({
+  homeGoals: z.number().int().min(0),
+  awayGoals: z.number().int().min(0),
+});
 
-export const resultInput=z.object({
-    homeGoals:z.number().int().min(0),
-    awayGoals:z.number().int().min(0),
-})
+export const inviteCode = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .length(INVITE_CODE_LENGTH)
+  .refine((code) => [...code].every((ch) => alphabet.has(ch)), {
+    message: "Invite code contains a character outside the allowed alphabet",
+  });
 
-export const inviteCode=z
-.string()
-.trim()
-.toLowerCase()
-.length(INVITE_CODE_LENGTH)
-.refine((code)=>[...code].every((ch)=>alphabet.has(ch)),{
-    message:"Invite code contains a character outside the allowed alphabet",
-})
+export const joinSaveInput = z.object({ inviteCode });
 
-export const joinSaveInput=z.object({inviteCode})
-
-
-
-//derived types
-export type LogInInput= z.infer<typeof logInInput>;
-export type SignUpInput=z.infer<typeof signUpInput>;
+export type LogInInput = z.infer<typeof logInInput>;
+export type SignUpInput = z.infer<typeof signUpInput>;
 export type SaveInput = z.infer<typeof saveInput>;
-export type ResultInput=z.infer<typeof resultInput>;
-
-
+export type ResultInput = z.infer<typeof resultInput>;

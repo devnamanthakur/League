@@ -3,17 +3,12 @@ export class ApiError extends Error {
   data: any;
   sucess: boolean;
 
-  constructor(
-    statusCode: number,
-    message: string,
-    error: unknown[] = [],
-    stack = "",
-  ) {
+  constructor(statusCode: number, message: string, error: unknown[] = [], stack = "") {
     super(message);
     this.statusCode = statusCode;
     this.message = message;
     this.data = error;
-    this.sucess = false; // if there is an error then the success should be false
+    this.sucess = false;
 
     if (stack) {
       this.stack = stack;

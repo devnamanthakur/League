@@ -9,7 +9,6 @@ export type AdvanceFixture = {
 
 type AdvanceMember = Pick<SaveMember, "teamId" | "status" | "autoSim">;
 
-//adding team ids of human players in the lobby
 export function humanTeamIds(members: readonly AdvanceMember[]): Set<string> {
   const ids = new Set<string>();
   for (let i = 0; i < members.length; i++) {
@@ -26,10 +25,7 @@ export function isHumanFixture(
   fixture: Pick<AdvanceFixture, "homeTeamId" | "awayTeamId">,
   humanTeamIds: ReadonlySet<string>,
 ): boolean {
-  //as fictuer is a pick parameter it accepts a object of {homeTeamId,awayteamId}
-  return (
-    humanTeamIds.has(fixture.homeTeamId) || humanTeamIds.has(fixture.awayTeamId)
-  );
+  return humanTeamIds.has(fixture.homeTeamId) || humanTeamIds.has(fixture.awayTeamId);
 }
 
 export function earliestPendingMatchDay(
@@ -55,11 +51,7 @@ export function waitingOn(
   humanTeamIds: ReadonlySet<string>,
   resolvedFixtureIds: ReadonlySet<string>,
 ): AdvanceFixture[] {
-  const minMatchDay = earliestPendingMatchDay(
-    fixtures,
-    humanTeamIds,
-    resolvedFixtureIds,
-  );
+  const minMatchDay = earliestPendingMatchDay(fixtures, humanTeamIds, resolvedFixtureIds);
 
   if (minMatchDay == null) {
     return [];
@@ -84,24 +76,27 @@ export function fixturesReadyToSimulate(
   fixtures: AdvanceFixture[],
   humanTeamIds: ReadonlySet<string>,
   resolvedFixtureIds: ReadonlySet<string>,
-):AdvanceFixture[] {
-   const MinMatchDay:number|null= earliestPendingMatchDay(fixtures,humanTeamIds,resolvedFixtureIds)
+): AdvanceFixture[] {
+  const MinMatchDay: number | null = earliestPendingMatchDay(
+    fixtures,
+    humanTeamIds,
+    resolvedFixtureIds,
+  );
 
-   const unResolvedFixtures:AdvanceFixture[]=[]
-   if(MinMatchDay==null){
-    for(const fixture of fixtures){
-        if(resolvedFixtureIds.has(fixture.fixtureId))continue;
-        unResolvedFixtures.push(fixture)
+  const unResolvedFixtures: AdvanceFixture[] = [];
+  if (MinMatchDay == null) {
+    for (const fixture of fixtures) {
+      if (resolvedFixtureIds.has(fixture.fixtureId)) continue;
+      unResolvedFixtures.push(fixture);
     }
-   }
+  }
 
-   //if the MinMatchDay is not null that means
-   for(const fixture of fixtures){
-    if(MinMatchDay==null) continue; //this condition is already handles it is for the next condition as the MinMatchDay can be null in this function scope
-    if(fixture.matchDay>=MinMatchDay) continue 
-    if(resolvedFixtureIds.has(fixture.fixtureId))continue;
+  for (const fixture of fixtures) {
+    if (MinMatchDay == null) continue;
+    if (fixture.matchDay >= MinMatchDay) continue;
+    if (resolvedFixtureIds.has(fixture.fixtureId)) continue;
     unResolvedFixtures.push(fixture);
-   }
+  }
 
-   return unResolvedFixtures;
+  return unResolvedFixtures;
 }

@@ -1,0 +1,9 @@
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/geist-mono/700.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --default-font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}

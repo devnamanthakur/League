@@ -1,8 +1,18 @@
 packages:
   - "apps/*"
+  - "apps/client/*"
   - "packages/*"
 
-# Allow esbuild's postinstall (needed by tsx / vite) to run.
+saveExact: true
+
+updateConfig:
+  ignoreDependencies:
+    - typescript
+    - "@types/node"
+
+overrides:
+  "@types/node": "26.6.12"
+
 allowBuilds:
   argon2: true
   esbuild: true

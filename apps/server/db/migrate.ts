@@ -2,11 +2,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { Client } from "pg";
 import { config } from "../src/config.ts";
 
-// The job: run the .sql files one by one, in order, and keep a ledger of what ran.
-// config.ts already validates DATABASE_URL and throws a clear error if it's missing.
 const connectionString = config.databaseUrl;
-// Anchor the folder to THIS file, not the shell's cwd.
-// db/migrate.ts sits beside db/migrations/, so the relative path is "./migrations/".
+
 const migrationsDir = new URL("./migrations/", import.meta.url);
 const LEDGER = "app_migrations";
 
@@ -20,17 +17,13 @@ async function ensureLedger(client: Client): Promise<void> {
 }
 
 async function alreadyApplied(client: Client): Promise<Set<string>> {
-  const { rows } = await client.query<{ filename: string }>(
-    `SELECT filename FROM ${LEDGER}`,
-  );
+  const { rows } = await client.query<{ filename: string }>(`SELECT filename FROM ${LEDGER}`);
   return new Set(rows.map((r) => r.filename));
 }
 
 async function migrationFiles(): Promise<string[]> {
   const entries = await readdir(migrationsDir);
-  return entries
-    .filter((name) => name.endsWith(".sql")) // keep only .sql files
-    .sort(); // lexicographic: correct because names are zero-padded (001, 002, ...)
+  return entries.filter((name) => name.endsWith(".sql")).sort();
 }
 
 async function applyOne(client: Client, file: string): Promise<void> {
@@ -38,16 +31,14 @@ async function applyOne(client: Client, file: string): Promise<void> {
 
   await client.query("BEGIN");
   try {
-    // No params => simple-query protocol => every ;-separated statement runs in order.
     await client.query(sql);
 
-    // Same transaction as the SQL above: either both land or neither does.
     await client.query(`INSERT INTO ${LEDGER} (filename) VALUES ($1)`, [file]);
 
     await client.query("COMMIT");
   } catch (e) {
     await client.query("ROLLBACK");
-    throw e; // rethrow the ORIGINAL error so the failure is debuggable
+    throw e;
   }
 }
 
@@ -64,23 +55,21 @@ async function main(): Promise<void> {
 
     if (pending.length === 0) {
       console.log("Nothing to apply - database is up to date.");
-      return; // inside try, so finally still closes the client
+      return;
     }
 
     for (const file of pending) {
       console.log(`Applying ${file} ...`);
-      await applyOne(client, file); // one transaction per file
+      await applyOne(client, file);
       console.log(`  ✓ ${file}`);
     }
     console.log(`Done. Applied ${pending.length} migration(s).`);
   } finally {
-    await client.end(); // ALWAYS close, even if something threw
+    await client.end();
   }
 }
 
 main().catch((err) => {
   console.error("Migration failed:", err);
   process.exitCode = 1; // non-zero so the CLI/CI reports failure
-
-
 });
