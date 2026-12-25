@@ -2,19 +2,16 @@
 import { shallowRef } from "vue";
 import { useRouter } from "vue-router";
 
-type LoginResponse = {
-  userId: string;
-  email: string;
-};
-
 const router = useRouter();
 const email = shallowRef("");
 const password = shallowRef("");
-
 const errorMessage = shallowRef("");
-const successMessage = shallowRef("");
+const isSubmitting = shallowRef(false);
 
 async function handleSubmit() {
+  errorMessage.value = "";
+  isSubmitting.value = true;
+
   try {
     const response = await fetch("/api/auth/logIn", {
       method: "POST",
@@ -23,38 +20,42 @@ async function handleSubmit() {
       },
       body: JSON.stringify({ email: email.value, password: password.value }),
     });
+
     if (!response.ok) {
       const problem = (await response.json()) as { message?: string };
-      errorMessage.value = problem.message ?? "Srry log in failed please try again";
+      errorMessage.value = problem.message ?? "Sorry, log in failed. Please try again.";
       return;
     }
 
-    const logged = (await response.json()) as LoginResponse;
     email.value = "";
     password.value = "";
-    successMessage.value = `Welcome ${logged.email}! You have been logged in `;
-    await router.push("/dashboard"); // Redirect to the dashboard after the user is logged in
+    await router.replace("/dashboard");
   } catch (error) {
-    if (error instanceof Error) {
-      errorMessage.value = error.message;
-    } else {
-      console.log(`Log in unsuccessfull,error : ${error}`);
-    }
+    errorMessage.value = error instanceof Error ? error.message : "Something went wrong";
+  } finally {
+    isSubmitting.value = false;
   }
 }
 </script>
 
 <template>
   <main>
-    <form class="grid grid-row-3 gap-3 text-xl" @submit.prevent="handleSubmit">
+    <form class="grid gap-3 text-xl" @submit.prevent="handleSubmit">
       <h1>Log In</h1>
       <h2>Email:</h2>
-      <input v-model="email" type="email" autocomplete="email" class="border-2" />
+      <input v-model="email" type="email" autocomplete="email" required class="border-2" />
       <h2>Password</h2>
-      <input v-model="password" type="password" autocomplete="current-password" class="border-2" />
-      <button type="submit" class="border-2 rounded-md">Submit</button>
+      <input
+        v-model="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        class="border-2"
+      />
+      <p v-if="errorMessage" class="text-red-500">{{ errorMessage }}</p>
+      <button type="submit" :disabled="isSubmitting" class="border-2 rounded-md">
+        {{ isSubmitting ? "Logging in…" : "Log in" }}
+      </button>
     </form>
-    <p v-if="errorMessage">{{ errorMessage }}</p>
-    <p v-if="successMessage">{{ successMessage }}</p>
   </main>
 </template>
