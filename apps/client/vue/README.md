@@ -23,8 +23,8 @@ the React client keeps port 5173.
 
 ```
 src/
-├─ router/index.ts   # routes: / → /login, /signup, /login, /dashboard
-├─ pages/            # LoginPage.vue, SignUpPage.vue, DashboardPage.vue
+├─ router/index.ts   # routes: / → /login, /signup, /login, /dashboard, /saves/new
+├─ pages/            # LoginPage.vue, SignUpPage.vue, DashboardPage.vue, CreateSavePage.vue
 ├─ components/       # shared components
 ├─ composables/      # shared reactive logic
 └─ styles/index.css  # Tailwind v4 entry

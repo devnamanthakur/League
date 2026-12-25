@@ -36,3 +36,4 @@ apps/server/db/ratings/data/
 apps/server/db/ratings/.venv/
 apps/server/db/ratings/fitted_ratings.json
 __pycache__/
+.agents/skills/
