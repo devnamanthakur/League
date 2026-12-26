@@ -5,9 +5,9 @@ import {
   activateSave,
   findCompetitionById,
   listSavesForUser,
-} from "../db/queries/save";
+} from "../db/queries/save.ts";
 
-import { addEvent } from "../db/queries/saveEvent";
+import { addEvent } from "../db/queries/saveEvent.ts";
 import { randomBytes, randomInt } from "node:crypto";
 import type { RosterTeam, Save, SaveMemberWithUser } from "@league/shared";
 import {
@@ -23,10 +23,10 @@ import {
   humanTeamIds,
   waitingOn as getWaitingOn,
   type AdvanceFixture,
-} from "../domain/saveAdvance";
-import { doubleRoundRobin } from "../domain/schedularGenerator";
+} from "../domain/saveAdvance.ts";
+import { doubleRoundRobin } from "../domain/schedularGenerator.ts";
 import { pool } from "../db/pool.ts";
-import { findSeasonById, insertSeason } from "../db/queries/season";
+import { findSeasonById, insertSeason } from "../db/queries/season.ts";
 import {
   findSeasonCompetition,
   insertSeasonCompetition,
@@ -52,7 +52,7 @@ export function generateInviteCode(
   activeCodes: Set<string>,
   length: number = INVITE_CODE_LENGTH,
 ): string {
-  let code = "";
+  let code: string;
   do {
     code = Array.from(
       { length },

@@ -3,8 +3,8 @@ import {
   insertSeason,
   findSeasonById,
   listSeasonsBySave,
-} from "../db/queries/season";
-import { ApiError } from "../utils/ApiError";
+} from "../db/queries/season.ts";
+import { ApiError } from "../utils/ApiError.ts";
 
 export async function createSeason(input: { saveId: string }): Promise<Season> {
   const { saveId } = input;
