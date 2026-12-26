@@ -1,4 +1,4 @@
-export class ApiResponse<T = null> {
+export class ApiResponse {
   statusCode: number;
   message: string;
   data: null;

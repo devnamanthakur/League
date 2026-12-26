@@ -11,7 +11,10 @@ const router: Router = Router();
 router.post(
   "/logIn",
   validate(logInInput),
-  async (req: Request, res: Response) => {
+  async (
+    req: Request<unknown, unknown, { email: string; password: string }>,
+    res: Response,
+  ) => {
     const { user, token } = await signIn(req.body);
     res
       .status(200)
@@ -31,7 +34,14 @@ router.post("/logOut", (_req: Request, res: Response) => {
 router.post(
   "/signUp",
   validate(signUpInput),
-  async (req: Request, res: Response) => {
+  async (
+    req: Request<
+      unknown,
+      unknown,
+      { name: string; email: string; password: string }
+    >,
+    res: Response,
+  ) => {
     const { user, token } = await signUp(req.body);
     res
       .status(201)

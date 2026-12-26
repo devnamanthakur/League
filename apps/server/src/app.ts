@@ -18,7 +18,7 @@ app.get("/db-check", async (req: Request, res: Response) => {
     const result = await query("select now() as time");
     res.json(result.rows[0]);
   } catch (error) {
-    console.log(`DB check error ${error}`);
+    console.log("DB check error", error);
     res.status(500).json({ error: "database error" });
   }
 });

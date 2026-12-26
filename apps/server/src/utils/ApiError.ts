@@ -1,6 +1,6 @@
 export class ApiError extends Error {
   statusCode: number;
-  data: any;
+  data: unknown[];
   sucess: boolean;
 
   constructor(
