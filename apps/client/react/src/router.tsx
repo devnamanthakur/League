@@ -7,6 +7,7 @@ import {
   Route,
   Routes,
 } from "react-router";
+import { SearchXIcon } from "lucide-react";
 import SignUpPage from "@/pages/SignUpPage";
 import LogInPage from "@/pages/LoginPage";
 import DashboardPage from "@/pages/DashboardPage";
@@ -16,6 +17,16 @@ import SavesPage from "@/pages/SavesPage";
 import SavesDetailPage from "@/pages/SavesDetail";
 import FixturesPage from "@/pages/FixturesPage";
 import StandingsPage from "@/pages/StandingsPage";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Spinner } from "@/components/ui/spinner";
 import { authApi, isAbortError } from "@/lib/api";
 
 type SessionStatus = "loading" | "authed" | "guest";
@@ -44,8 +55,9 @@ function useSessionStatus(): SessionStatus {
 
 function SessionChecking() {
   return (
-    <main>
-      <p>Checking your session…</p>
+    <main className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Spinner />
+      <span>Checking your session…</span>
     </main>
   );
 }
@@ -68,12 +80,21 @@ function GuestOnly({ children }: { children: ReactNode }) {
 
 function NotFoundPage() {
   return (
-    <main>
-      <h1>Page not found</h1>
-      <p>That page does not exist.</p>
-      <Link to="/" className="underline">
-        Go to the home page
-      </Link>
+    <main className="w-full max-w-md">
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <SearchXIcon />
+          </EmptyMedia>
+          <EmptyTitle>Page not found</EmptyTitle>
+          <EmptyDescription>That page does not exist.</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button render={<Link to="/" />} nativeButton={false}>
+            Go to the home page
+          </Button>
+        </EmptyContent>
+      </Empty>
     </main>
   );
 }

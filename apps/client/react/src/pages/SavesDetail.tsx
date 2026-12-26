@@ -1,6 +1,46 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import {
+  ArrowLeftIcon,
+  BarChart3Icon,
+  CalendarDaysIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  FastForwardIcon,
+  PlayIcon,
+  ShieldIcon,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   authApi,
   getErrorMessage,
   isAbortError,
@@ -135,22 +175,50 @@ export default function SavesDetailPage() {
 
   if (isLoading) {
     return (
-      <main>
-        <p>Loading this save…</p>
+      <main className="w-full max-w-3xl">
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-4 w-32" />
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-24 w-full" />
+          </CardContent>
+        </Card>
+        <span className="sr-only">Loading this save…</span>
       </main>
     );
   }
 
   if (errorMessage || detail == null) {
     return (
-      <main>
-        <h1>Save details</h1>
-        <p role="alert" className="text-red-500">
-          {errorMessage || "Could not load this save."}
-        </p>
-        <Link to="/saves" className="underline">
-          Back to saves
-        </Link>
+      <main className="w-full max-w-md">
+        <Card>
+          <CardHeader>
+            <CardTitle>Save details</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <Alert variant="destructive">
+              <CircleAlertIcon />
+              <AlertTitle>Could not load save</AlertTitle>
+              <AlertDescription>
+                {errorMessage || "Could not load this save."}
+              </AlertDescription>
+            </Alert>
+            <Button
+              variant="outline"
+              className="w-fit"
+              render={<Link to="/saves" />}
+              nativeButton={false}
+            >
+              <ArrowLeftIcon data-icon="inline-start" />
+              Back to saves
+            </Button>
+          </CardContent>
+        </Card>
       </main>
     );
   }
@@ -164,151 +232,302 @@ export default function SavesDetailPage() {
   const teamName = (teamId: string) => teamNameById.get(teamId) ?? teamId;
 
   return (
-    <main className="grid gap-4">
-      <h1>{save.name}</h1>
-
-      <nav className="grid gap-2">
-        <Link to="/saves" className="underline">
-          Back to saves
-        </Link>
-        <Link to={`/saves/${save.saveId}/fixtures`} className="underline">
-          Fixtures
-        </Link>
-        <Link to={`/saves/${save.saveId}/standings`} className="underline">
-          Standings
-        </Link>
-      </nav>
-
-      {actionErrorMessage && (
-        <p role="alert" className="text-red-500">
-          {actionErrorMessage}
-        </p>
-      )}
-      {actionSuccessMessage && (
-        <p role="status" className="text-green-600">
-          {actionSuccessMessage}
-        </p>
-      )}
-
-      <section className="grid gap-1">
-        <h2>Save</h2>
-        <p>Status: {save.status}</p>
-        <p>Competition: {competition.name}</p>
-        {currentSeason && <p>Season: {currentSeason.label}</p>}
-        {save.status === "lobby" && (
-          <p>
-            Invite code: <code>{save.inviteCode}</code>
-          </p>
-        )}
-      </section>
-
-      {isHost && save.status === "lobby" && (
-        <section className="grid gap-2">
-          <h2>Host controls</h2>
-          <button
-            type="button"
-            onClick={handleStartSave}
-            disabled={isStarting}
-            className="border-2 rounded-md"
-          >
-            {isStarting ? "Starting…" : "Start save"}
-          </button>
-        </section>
-      )}
-
-      {isHost && save.status === "active" && (
-        <section className="grid gap-2">
-          <h2>Host controls</h2>
-          <form onSubmit={handleForceSim} className="flex items-end gap-2">
-            <label className="grid gap-1" htmlFor="force-matchday">
-              <span>Force-sim matchday:</span>
-              <input
-                id="force-matchday"
-                type="number"
-                min={1}
-                step={1}
-                value={forceMatchday}
-                onChange={(e) => setForceMatchday(e.target.value)}
-                required
-                className="border-2 w-28"
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={isForcingSim}
-              className="border-2 rounded-md"
+    <main className="flex w-full max-w-3xl flex-col gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>{save.name}</CardTitle>
+          <CardDescription>{competition.name}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <nav className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to="/saves" />}
+              nativeButton={false}
             >
-              {isForcingSim ? "Force-simming…" : "Force-sim"}
-            </button>
-          </form>
-        </section>
+              <ArrowLeftIcon data-icon="inline-start" />
+              Back to saves
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to={`/saves/${save.saveId}/fixtures`} />}
+              nativeButton={false}
+            >
+              <CalendarDaysIcon data-icon="inline-start" />
+              Fixtures
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to={`/saves/${save.saveId}/standings`} />}
+              nativeButton={false}
+            >
+              <BarChart3Icon data-icon="inline-start" />
+              Standings
+            </Button>
+          </nav>
+
+          {actionErrorMessage && (
+            <Alert variant="destructive">
+              <CircleAlertIcon />
+              <AlertTitle>Action failed</AlertTitle>
+              <AlertDescription>{actionErrorMessage}</AlertDescription>
+            </Alert>
+          )}
+          {actionSuccessMessage && (
+            <Alert role="status">
+              <CircleCheckIcon />
+              <AlertTitle>Success</AlertTitle>
+              <AlertDescription>{actionSuccessMessage}</AlertDescription>
+            </Alert>
+          )}
+
+          <div className="flex flex-col gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted-foreground">Status</span>
+              <Badge
+                variant={
+                  save.status === "active"
+                    ? "default"
+                    : save.status === "lobby"
+                      ? "secondary"
+                      : "outline"
+                }
+              >
+                {save.status}
+              </Badge>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted-foreground">Competition</span>
+              <span>{competition.name}</span>
+            </div>
+            {currentSeason && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">Season</span>
+                <span>{currentSeason.label}</span>
+              </div>
+            )}
+            {save.status === "lobby" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">Invite code</span>
+                <Badge variant="outline" className="font-mono">
+                  {save.inviteCode}
+                </Badge>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {isHost && (save.status === "lobby" || save.status === "active") && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Host controls</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {save.status === "lobby" ? (
+              <Button onClick={handleStartSave} disabled={isStarting}>
+                {isStarting ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <PlayIcon data-icon="inline-start" />
+                )}
+                {isStarting ? "Starting…" : "Start save"}
+              </Button>
+            ) : (
+              <form onSubmit={handleForceSim}>
+                <FieldGroup className="flex-row flex-wrap items-end gap-3">
+                  <Field className="w-40">
+                    <FieldLabel htmlFor="force-matchday">
+                      Force-sim matchday
+                    </FieldLabel>
+                    <Input
+                      id="force-matchday"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={forceMatchday}
+                      onChange={(e) => setForceMatchday(e.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Button type="submit" disabled={isForcingSim}>
+                    {isForcingSim ? (
+                      <Spinner data-icon="inline-start" />
+                    ) : (
+                      <FastForwardIcon data-icon="inline-start" />
+                    )}
+                    {isForcingSim ? "Force-simming…" : "Force-sim"}
+                  </Button>
+                </FieldGroup>
+              </form>
+            )}
+          </CardContent>
+        </Card>
       )}
 
-      <section className="grid gap-2">
-        <h2>Members</h2>
-        <ul>
-          {members.map((member) => (
-            <li key={member.saveMemberId}>
-              <span>{member.userName}</span>{" "}
-              <span>
-                ({member.teamId ? teamName(member.teamId) : "no team yet"})
-              </span>{" "}
-              <span>{member.status}</span>
-              {member.autoSim && <span> · auto-sim on</span>}
-              {member.userId === save.hostUserId && <span> · host</span>}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>Members</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Member</TableHead>
+                <TableHead>Team</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Details</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members.map((member) => (
+                <TableRow key={member.saveMemberId}>
+                  <TableCell className="font-medium">
+                    {member.userName}
+                  </TableCell>
+                  <TableCell>
+                    {member.teamId ? teamName(member.teamId) : "no team yet"}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        member.status === "active" ? "default" : "outline"
+                      }
+                    >
+                      {member.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {member.autoSim && (
+                        <Badge variant="outline">auto-sim on</Badge>
+                      )}
+                      {member.userId === save.hostUserId && (
+                        <Badge variant="outline">
+                          <ShieldIcon data-icon="inline-start" />
+                          host
+                        </Badge>
+                      )}
+                      {!member.autoSim && member.userId !== save.hostUserId && (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       {save.status === "lobby" && teams != null && (
-        <section className="grid gap-2">
-          <h2>Pick a team</h2>
-          {myMember?.teamId ? (
-            <p>
-              You picked <strong>{teamName(myMember.teamId)}</strong>. Teams
-              cannot be changed in this version.
-            </p>
-          ) : (
-            <ul className="grid gap-2">
-              {teams.teams.map((team) => (
-                <li key={team.teamId} className="flex items-center gap-2">
-                  <span>{team.name}</span>
-                  {team.claimedByUserName ? (
-                    <span>— claimed by {team.claimedByUserName}</span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handlePickTeam(team.teamId)}
-                      disabled={pickingTeamId != null}
-                      className="border-2 rounded-md"
-                    >
-                      {pickingTeamId === team.teamId ? "Picking…" : "Pick"}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>Pick a team</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {myMember?.teamId ? (
+              <p className="text-sm">
+                You picked <strong>{teamName(myMember.teamId)}</strong>. Teams
+                cannot be changed in this version.
+              </p>
+            ) : teams.teams.length === 0 ? (
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyTitle>No teams available</EmptyTitle>
+                  <EmptyDescription>
+                    There are no teams to pick from in this save.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Team</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {teams.teams.map((team) => (
+                    <TableRow key={team.teamId}>
+                      <TableCell className="font-medium">{team.name}</TableCell>
+                      <TableCell className="text-right">
+                        {team.claimedByUserName ? (
+                          <Badge variant="secondary">
+                            Claimed by {team.claimedByUserName}
+                          </Badge>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => handlePickTeam(team.teamId)}
+                            disabled={pickingTeamId != null}
+                          >
+                            {pickingTeamId === team.teamId && (
+                              <Spinner data-icon="inline-start" />
+                            )}
+                            {pickingTeamId === team.teamId
+                              ? "Picking…"
+                              : "Pick"}
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {save.status === "active" && (
-        <section className="grid gap-2">
-          <h2>Waiting on</h2>
-          {waitingOn.length === 0 ? (
-            <p>No human fixtures are waiting right now.</p>
-          ) : (
-            <ul>
-              {waitingOn.map((fixture) => (
-                <li key={fixture.fixtureId}>
-                  Matchday {fixture.matchDay}: {teamName(fixture.homeTeamId)} vs{" "}
-                  {teamName(fixture.awayTeamId)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>Waiting on</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {waitingOn.length === 0 ? (
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <ClockIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>Nothing waiting</EmptyTitle>
+                  <EmptyDescription>
+                    No human fixtures are waiting right now.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Matchday</TableHead>
+                    <TableHead>Home team</TableHead>
+                    <TableHead>Away team</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {waitingOn.map((fixture) => (
+                    <TableRow key={fixture.fixtureId}>
+                      <TableCell>
+                        <Badge variant="outline">
+                          Matchday {fixture.matchDay}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{teamName(fixture.homeTeamId)}</TableCell>
+                      <TableCell>{teamName(fixture.awayTeamId)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       )}
     </main>
   );

@@ -1,7 +1,25 @@
 import type { StandingRow } from "@league/shared";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
+import { ArrowLeftIcon, CircleAlertIcon, TrophyIcon } from "lucide-react";
 import { StandingsTable } from "@/components/league-table";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage, isAbortError, savesApi } from "@/lib/api";
 
 export default function StandingsPage() {
@@ -42,20 +60,58 @@ export default function StandingsPage() {
   }, [saveId]);
 
   return (
-    <main>
-      <h1>STANDINGS:</h1>
+    <main className="flex w-full max-w-4xl flex-col gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Standings</CardTitle>
+          <CardDescription>Current league table</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {saveId && (
+            <nav className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-fit"
+                render={<Link to={`/saves/${saveId}`} />}
+                nativeButton={false}
+              >
+                <ArrowLeftIcon data-icon="inline-start" />
+                Save details
+              </Button>
+            </nav>
+          )}
 
-      {isLoading ? (
-        <p>Standings are loading…</p>
-      ) : errorMessage ? (
-        <p role="alert" className="text-red-500">
-          {errorMessage}
-        </p>
-      ) : standings.length === 0 ? (
-        <p>There are no standings for this save yet.</p>
-      ) : (
-        <StandingsTable standings={standings} />
-      )}
+          {isLoading ? (
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : errorMessage ? (
+            <Alert variant="destructive">
+              <CircleAlertIcon />
+              <AlertTitle>Could not load standings</AlertTitle>
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
+          ) : standings.length === 0 ? (
+            <Empty className="border">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <TrophyIcon />
+                </EmptyMedia>
+                <EmptyTitle>No standings yet</EmptyTitle>
+                <EmptyDescription>
+                  There are no standings for this save yet.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <StandingsTable standings={standings} />
+          )}
+        </CardContent>
+      </Card>
     </main>
   );
 }

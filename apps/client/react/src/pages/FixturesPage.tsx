@@ -1,7 +1,42 @@
 import type { FixtureWithResult } from "@league/shared";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
+import {
+  ArrowLeftIcon,
+  BarChart3Icon,
+  CalendarXIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+} from "lucide-react";
 import { FixturesTable } from "@/components/league-table";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import {
   authApi,
   fixturesApi,
@@ -101,6 +136,19 @@ export default function FixturesPage() {
           (fixture) => String(fixture.matchDay) === matchdayFilter,
         );
 
+  const fixtureItems = pendingMine.map((fixture) => ({
+    label: `Matchday ${fixture.matchDay}: ${fixture.homeTeamName} vs ${fixture.awayTeamName}`,
+    value: fixture.fixtureId,
+  }));
+
+  const matchdayItems = [
+    { label: "All matchdays", value: "all" },
+    ...matchdays.map((matchday) => ({
+      label: `Matchday ${matchday}`,
+      value: String(matchday),
+    })),
+  ];
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSubmitting || selectedFixture == null) return;
@@ -145,137 +193,214 @@ export default function FixturesPage() {
   }
 
   return (
-    <main className="grid gap-3">
-      <h1>Fixtures</h1>
-      <h2>Fixtures for this save</h2>
-
-      {saveId && (
-        <nav className="grid gap-2">
-          <Link to={`/saves/${saveId}`}>Save details</Link>
-          <Link to={`/saves/${saveId}/standings`}>Standings</Link>
-        </nav>
-      )}
-
-      {noticeMessage && !isLoading && (
-        <p role="status" className="text-green-600">
-          {noticeMessage}
-        </p>
-      )}
-
-      {isLoading ? (
-        <p>Your fixtures are loading…</p>
-      ) : errorMessage ? (
-        <p role="alert" className="text-red-500">
-          {errorMessage}
-        </p>
-      ) : fixtures.length === 0 ? (
-        <p>
-          There are no fixtures for this save yet. If the save has not started,
-          the host needs to start it from the save details page.
-        </p>
-      ) : (
-        <>
-          {saveStatus === "active" && (
-            <section className="grid gap-2">
-              <h2>Enter your result</h2>
-              {pendingMine.length === 0 ? (
-                <p>You have no pending fixtures to enter.</p>
-              ) : (
-                selectedFixture && (
-                  <form
-                    onSubmit={handleSubmit}
-                    className="flex flex-wrap items-end gap-3 border-2 rounded-md p-3"
-                  >
-                    <label className="grid gap-1" htmlFor="result-fixture">
-                      <span>Your fixture:</span>
-                      <select
-                        id="result-fixture"
-                        value={selectedFixture.fixtureId}
-                        onChange={(e) => {
-                          setSelectedFixtureId(e.target.value);
-                          setResultError("");
-                        }}
-                        className="border-2"
-                      >
-                        {pendingMine.map((fixture) => (
-                          <option
-                            key={fixture.fixtureId}
-                            value={fixture.fixtureId}
-                          >
-                            Matchday {fixture.matchDay}: {fixture.homeTeamName}{" "}
-                            vs {fixture.awayTeamName}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="grid gap-1" htmlFor="result-home-goals">
-                      <span>{selectedFixture.homeTeamName} goals</span>
-                      <input
-                        id="result-home-goals"
-                        type="number"
-                        min={0}
-                        step={1}
-                        value={homeGoals}
-                        onChange={(e) => setHomeGoals(e.target.value)}
-                        required
-                        className="border-2 w-20"
-                      />
-                    </label>
-
-                    <label className="grid gap-1" htmlFor="result-away-goals">
-                      <span>{selectedFixture.awayTeamName} goals</span>
-                      <input
-                        id="result-away-goals"
-                        type="number"
-                        min={0}
-                        step={1}
-                        value={awayGoals}
-                        onChange={(e) => setAwayGoals(e.target.value)}
-                        required
-                        className="border-2 w-20"
-                      />
-                    </label>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="border-2 rounded-md"
-                    >
-                      {isSubmitting ? "Entering…" : "Enter result"}
-                    </button>
-
-                    {resultError && (
-                      <p role="alert" className="text-red-500">
-                        {resultError}
-                      </p>
-                    )}
-                  </form>
-                )
-              )}
-            </section>
+    <main className="flex w-full max-w-4xl flex-col gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Fixtures</CardTitle>
+          <CardDescription>Fixtures for this save</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {saveId && (
+            <nav className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                render={<Link to={`/saves/${saveId}`} />}
+                nativeButton={false}
+              >
+                <ArrowLeftIcon data-icon="inline-start" />
+                Save details
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                render={<Link to={`/saves/${saveId}/standings`} />}
+                nativeButton={false}
+              >
+                <BarChart3Icon data-icon="inline-start" />
+                Standings
+              </Button>
+            </nav>
           )}
 
-          <label className="flex items-center gap-2" htmlFor="matchday-filter">
-            <span>Show matchday:</span>
-            <select
-              id="matchday-filter"
-              value={matchdayFilter}
-              onChange={(e) => setMatchdayFilter(e.target.value)}
-              className="border-2"
-            >
-              <option value="all">All matchdays</option>
-              {matchdays.map((matchday) => (
-                <option key={matchday} value={String(matchday)}>
-                  Matchday {matchday}
-                </option>
-              ))}
-            </select>
-          </label>
+          {noticeMessage && !isLoading && (
+            <Alert role="status">
+              <CircleCheckIcon />
+              <AlertTitle>Result entered</AlertTitle>
+              <AlertDescription>{noticeMessage}</AlertDescription>
+            </Alert>
+          )}
 
-          <FixturesTable fixtures={visibleFixtures} />
-        </>
-      )}
+          {isLoading ? (
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-8 w-48" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : errorMessage ? (
+            <Alert variant="destructive">
+              <CircleAlertIcon />
+              <AlertTitle>Could not load fixtures</AlertTitle>
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
+          ) : fixtures.length === 0 ? (
+            <Empty className="border">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <CalendarXIcon />
+                </EmptyMedia>
+                <EmptyTitle>No fixtures yet</EmptyTitle>
+                <EmptyDescription>
+                  There are no fixtures for this save yet. If the save has not
+                  started, the host needs to start it from the save details
+                  page.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <>
+              {saveStatus === "active" && (
+                <Card size="sm">
+                  <CardHeader>
+                    <CardTitle>Enter your result</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {pendingMine.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        You have no pending fixtures to enter.
+                      </p>
+                    ) : (
+                      selectedFixture && (
+                        <form onSubmit={handleSubmit}>
+                          <FieldGroup>
+                            <Field>
+                              <FieldLabel htmlFor="result-fixture">
+                                Your fixture
+                              </FieldLabel>
+                              <Select
+                                items={fixtureItems}
+                                value={selectedFixture.fixtureId}
+                                onValueChange={(value) => {
+                                  if (value) {
+                                    setSelectedFixtureId(value);
+                                    setResultError("");
+                                  }
+                                }}
+                              >
+                                <SelectTrigger
+                                  id="result-fixture"
+                                  className="w-full"
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent
+                                  alignItemWithTrigger={false}
+                                  side="bottom"
+                                >
+                                  <SelectGroup>
+                                    {pendingMine.map((fixture) => (
+                                      <SelectItem
+                                        key={fixture.fixtureId}
+                                        value={fixture.fixtureId}
+                                      >
+                                        Matchday {fixture.matchDay}:{" "}
+                                        {fixture.homeTeamName} vs{" "}
+                                        {fixture.awayTeamName}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectGroup>
+                                </SelectContent>
+                              </Select>
+                            </Field>
+
+                            <FieldGroup className="grid grid-cols-2 gap-3">
+                              <Field>
+                                <FieldLabel htmlFor="result-home-goals">
+                                  {selectedFixture.homeTeamName} goals
+                                </FieldLabel>
+                                <Input
+                                  id="result-home-goals"
+                                  type="number"
+                                  min={0}
+                                  step={1}
+                                  value={homeGoals}
+                                  onChange={(e) => setHomeGoals(e.target.value)}
+                                  required
+                                />
+                              </Field>
+                              <Field>
+                                <FieldLabel htmlFor="result-away-goals">
+                                  {selectedFixture.awayTeamName} goals
+                                </FieldLabel>
+                                <Input
+                                  id="result-away-goals"
+                                  type="number"
+                                  min={0}
+                                  step={1}
+                                  value={awayGoals}
+                                  onChange={(e) => setAwayGoals(e.target.value)}
+                                  required
+                                />
+                              </Field>
+                            </FieldGroup>
+
+                            {resultError && (
+                              <Alert variant="destructive">
+                                <CircleAlertIcon />
+                                <AlertTitle>Could not enter result</AlertTitle>
+                                <AlertDescription>
+                                  {resultError}
+                                </AlertDescription>
+                              </Alert>
+                            )}
+
+                            <Button
+                              type="submit"
+                              disabled={isSubmitting}
+                              className="w-fit"
+                            >
+                              {isSubmitting && (
+                                <Spinner data-icon="inline-start" />
+                              )}
+                              {isSubmitting ? "Entering…" : "Enter result"}
+                            </Button>
+                          </FieldGroup>
+                        </form>
+                      )
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              <Field className="w-48">
+                <FieldLabel htmlFor="matchday-filter">Show matchday</FieldLabel>
+                <Select
+                  items={matchdayItems}
+                  value={matchdayFilter}
+                  onValueChange={(value) => setMatchdayFilter(value ?? "all")}
+                >
+                  <SelectTrigger id="matchday-filter" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false} side="bottom">
+                    <SelectGroup>
+                      <SelectItem value="all">All matchdays</SelectItem>
+                      {matchdays.map((matchday) => (
+                        <SelectItem key={matchday} value={String(matchday)}>
+                          Matchday {matchday}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              <FixturesTable fixtures={visibleFixtures} />
+            </>
+          )}
+        </CardContent>
+      </Card>
     </main>
   );
 }

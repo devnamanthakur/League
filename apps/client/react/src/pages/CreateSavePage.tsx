@@ -1,6 +1,27 @@
 import type { Competition } from "@league/shared";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import {
   competitionsApi,
   getErrorMessage,
@@ -47,6 +68,17 @@ export default function CreateSavePage() {
       ? "No competitions available"
       : "Select a competition";
 
+  const competitionItems: { label: string; value: string | null }[] = [
+    { label: competitionPlaceholder, value: null },
+    ...competitions.map((competition) => ({
+      label: competition.name,
+      value: competition.competitionId as string | null,
+    })),
+  ];
+
+  const isCompetitionDisabled =
+    isLoadingCompetitions || competitions.length === 0;
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSubmitting) return;
@@ -78,68 +110,95 @@ export default function CreateSavePage() {
   }
 
   return (
-    <main>
-      <form onSubmit={handleSubmit} className="grid gap-3 text-xl">
-        <h1>Create Save</h1>
+    <main className="w-full max-w-md">
+      <Card>
+        <CardHeader>
+          <CardTitle>Create Save</CardTitle>
+          <CardDescription>
+            Set up a new save and invite friends to join.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit}>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="save-name">Save name</FieldLabel>
+                <Input
+                  id="save-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  minLength={4}
+                  maxLength={20}
+                  required
+                />
+              </Field>
 
-        <label className="grid gap-1" htmlFor="save-name">
-          <span>Save name:</span>
-          <input
-            id="save-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            minLength={4}
-            maxLength={20}
-            required
-            className="border-2"
-          />
-        </label>
+              <Field data-disabled={isCompetitionDisabled}>
+                <FieldLabel htmlFor="competition">Competition</FieldLabel>
+                <Select
+                  items={competitionItems}
+                  value={competitionId === "" ? null : competitionId}
+                  onValueChange={(value) => setCompetitionId(value ?? "")}
+                  disabled={isCompetitionDisabled}
+                >
+                  <SelectTrigger id="competition" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false} side="bottom">
+                    <SelectGroup>
+                      {competitionItems.map((item) => (
+                        <SelectItem
+                          key={item.value ?? "placeholder"}
+                          value={item.value}
+                          disabled={item.value === null}
+                        >
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
 
-        <label className="grid gap-1" htmlFor="competition">
-          <span>Competition:</span>
-          <select
-            id="competition"
-            value={competitionId}
-            onChange={(e) => setCompetitionId(e.target.value)}
-            required
-            disabled={isLoadingCompetitions || competitions.length === 0}
-            className="border-2"
-          >
-            <option value="" disabled>
-              {competitionPlaceholder}
-            </option>
-            {competitions.map((c) => (
-              <option key={c.competitionId} value={c.competitionId}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+              {errorMessage && (
+                <Alert variant="destructive">
+                  <CircleAlertIcon />
+                  <AlertTitle>Could not create save</AlertTitle>
+                  <AlertDescription>{errorMessage}</AlertDescription>
+                </Alert>
+              )}
 
-        {errorMessage && (
-          <p role="alert" className="text-red-500">
-            {errorMessage}
-          </p>
-        )}
-        {successMessage && (
-          <p role="status" className="text-green-600">
-            {successMessage}
-          </p>
-        )}
-        {createdSaveId && (
-          <Link to={`/saves/${createdSaveId}`} className="underline">
-            Open the new save
-          </Link>
-        )}
+              {successMessage && (
+                <Alert role="status">
+                  <CircleCheckIcon />
+                  <AlertTitle>Save created</AlertTitle>
+                  <AlertDescription className="flex flex-col gap-2">
+                    <span>{successMessage}</span>
+                    {createdSaveId && (
+                      <Button
+                        variant="link"
+                        className="h-auto justify-start p-0"
+                        render={<Link to={`/saves/${createdSaveId}`} />}
+                        nativeButton={false}
+                      >
+                        Open the new save
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
 
-        <button
-          type="submit"
-          disabled={isSubmitting || competitionId.length === 0}
-          className="border-2 rounded-md"
-        >
-          {isSubmitting ? "Creating…" : "Create save"}
-        </button>
-      </form>
+              <Button
+                type="submit"
+                disabled={isSubmitting || competitionId.length === 0}
+              >
+                {isSubmitting && <Spinner data-icon="inline-start" />}
+                {isSubmitting ? "Creating…" : "Create save"}
+              </Button>
+            </FieldGroup>
+          </form>
+        </CardContent>
+      </Card>
     </main>
   );
 }
