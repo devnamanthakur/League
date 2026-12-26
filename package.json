@@ -2,15 +2,36 @@
   "name": "league",
   "version": "1.0.0",
   "private": true,
+  "description": "A hosted website for playing shared football leagues (career saves) with friends.",
+  "license": "ISC",
   "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
+    "start": "pnpm -r --parallel start",
+    "preview": "pnpm -r --parallel preview",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
+    "clean": "pnpm -r clean",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "migrate": "pnpm --filter @league/server migrate"
   },
-  "license": "ISC"
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vue/eslint-config-typescript": "14.9.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-vue": "10.13.0",
+    "globals": "17.15.1",
+    "jiti": "2.7.0",
+    "typescript-eslint": "8.77.0",
+    "vue-eslint-parser": "10.5.1"
+  }
 }

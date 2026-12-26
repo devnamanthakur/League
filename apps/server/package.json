@@ -1,37 +1,35 @@
 {
   "name": "@league/server",
-  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "migrate": "tsx db/migrate.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "clean": "node ../../scripts/clean.mjs dist coverage",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "migrate": "node dist/cli/migrate.js",
+    "seed": "node dist/cli/seed.js"
   },
   "dependencies": {
     "@league/shared": "workspace:*",
-    "@types/jsonwebtoken": "^9.0.10",
-    "argon2": "^0.45.1",
-    "cookie-parser": "^1.4.7",
-    "dotenv": "^18.0.5",
-    "express": "^5.2.1",
-    "jsonwebtoken": "^9.0.3",
-    "pg": "^8.23.1",
-    "pg-pool": "^3.14.0",
-    "pg-promise": "^12.7.1",
-    "prettier": "^3.9.9",
-    "zod": "^4.6.7"
+    "argon2": "0.45.1",
+    "cookie-parser": "1.4.7",
+    "dotenv": "18.0.5",
+    "express": "5.2.1",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/cookie-parser": "^1.4.10",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.3",
-    "@types/pg": "^8.23.1",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.3"
+    "@types/cookie-parser": "1.4.10",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
   }
 }

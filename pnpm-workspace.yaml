@@ -3,6 +3,8 @@ packages:
   - "apps/client/*"
   - "packages/*"
 
+saveExact: true
+
 # Allow esbuild's postinstall (needed by tsx / vite) to run.
 # vue-demi's postinstall picks the Vue 2/3 entry for @tanstack/vue-query.
 allowBuilds:
