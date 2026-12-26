@@ -119,6 +119,10 @@ League/
          └─ constants.ts              # points, limits, PRESET_COMPETITION, PRESET_TEAM (fitted ratings)
 ```
 
+The Vue 3 rewrite of the client lives in `apps/client/vue/`
+(`@league/client-vue`, dev server on :5174) — same pages and flows, built with
+Vue Router and Pinia; see `apps/client/vue/README.md`.
+
 ## Implemented 
 
 - **Auth API** — `POST /auth/signUp`, `POST /auth/logIn`, `POST /auth/logOut`,
@@ -151,7 +155,7 @@ pnpm db:up
 pnpm migrate
 pnpm --filter @league/server exec tsx db/seed.ts
 
-# dev (server :8000 + client :5173 in parallel)
+# dev (server :8000 + React client :5173 + Vue client :5174 in parallel)
 pnpm dev
 
 # checks
