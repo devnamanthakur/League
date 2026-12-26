@@ -35,7 +35,7 @@ export default function LogInPage() {
       await authApi.logIn({ email: email.trim(), password });
       setEmail("");
       setPassword("");
-      navigate("/dashboard", { replace: true }); // Redirect after successful login
+      void navigate("/dashboard", { replace: true }); // Redirect after successful login
     } catch (error) {
       setErrorMessage(
         getErrorMessage(error, "Sorry, log in failed. Please try again."),
@@ -55,7 +55,11 @@ export default function LogInPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
+          <form
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
+          >
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>

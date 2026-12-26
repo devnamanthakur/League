@@ -43,7 +43,7 @@ export default function SignUpPage() {
       setEmail("");
       setPassword("");
       setName("");
-      navigate("/dashboard", { replace: true });
+      void navigate("/dashboard", { replace: true });
     } catch (error) {
       setErrorMessage(
         getErrorMessage(error, "Sign up failed. Please try again."),
@@ -63,7 +63,11 @@ export default function SignUpPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
+          <form
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
+          >
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>

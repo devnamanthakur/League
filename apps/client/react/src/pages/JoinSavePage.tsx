@@ -33,7 +33,7 @@ export default function JoinSavePage() {
       const member = await savesApi.join({
         inviteCode: inviteCode.trim().toLowerCase(),
       });
-      navigate(`/saves/${member.saveId}`, { replace: true });
+      void navigate(`/saves/${member.saveId}`, { replace: true });
     } catch (error) {
       setErrorMessage(getErrorMessage(error, "Could not join that save."));
     } finally {
@@ -51,7 +51,11 @@ export default function JoinSavePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
+          <form
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
+          >
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="invite-code">Invite code</FieldLabel>

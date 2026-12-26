@@ -72,7 +72,7 @@ export default function CreateSavePage() {
     { label: competitionPlaceholder, value: null },
     ...competitions.map((competition) => ({
       label: competition.name,
-      value: competition.competitionId as string | null,
+      value: competition.competitionId,
     })),
   ];
 
@@ -119,7 +119,11 @@ export default function CreateSavePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
+          <form
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
+          >
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="save-name">Save name</FieldLabel>
