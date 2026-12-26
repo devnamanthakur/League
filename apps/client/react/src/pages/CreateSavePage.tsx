@@ -1,5 +1,5 @@
 import type { Competition, Save } from "@league/shared";
-import { useEffect, useState,type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 
 export default function CreateSavePage() {
   const [name, setName] = useState<string>("");
@@ -41,7 +41,7 @@ export default function CreateSavePage() {
     return () => controller.abort(); // cleanup: cancel on unmount / re-run
   }, []);
 
-  async function handleSubmit(e:  SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
     try {
@@ -76,44 +76,49 @@ export default function CreateSavePage() {
     } finally {
       setIsSubmmmiting(true);
     }
-
-    return (
-      <main>
-        <form onSubmit={handleSubmit}>
-          <h1>Create Save</h1>
-          <input value={name} onChange={(e) => setName(e.target.value)} 
+  }
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <h1>Create Save</h1>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           minLength={4}
           maxLength={20}
           required
-           />
+        />
 
-           <h2>competition</h2>
-           <select
-           value={competitionId}
-           onChange={(e)=>setCompetitionId(e.target.value)}
-           required
-           disabled={competitionId.length===0}
-           >
-            <option value="" disabled> 
-              {competitionId.length===0
-               ? "Loading competitions…"
+        <h2>competition</h2>
+        <select
+          value={competitionId}
+          onChange={(e) => setCompetitionId(e.target.value)}
+          required
+          disabled={competitionId.length === 0}
+        >
+          <option value="" disabled>
+            {competitionId.length === 0
+              ? "Loading competitions…"
               : "Select a competition"}
+          </option>
+
+          {competitions.map((c) => (
+            <option key={c.competitionId} value={c.competitionId}>
+              {c.name}
             </option>
+          ))}
+        </select>
 
-            {competitions.map((c)=>(
-              <option key={c.competitionId} value ={c.competitionId}>{c.name}</option>
-            ))}
-           </select>
-
-            {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+        {errorMessage && <p className="text-red-500">{errorMessage}</p>}
         {successMessage && <p className="text-green-600">{successMessage}</p>}
 
         <button
-        type="submit"
-        disabled={isSubmitting || competitionId.length===0}
-        >{isSubmitting ? "Creating…" : "Create save"}</button>
-        </form>
-      </main>
-    );
-  }
+          type="submit"
+          disabled={isSubmitting || competitionId.length === 0}
+        >
+          {isSubmitting ? "Creating…" : "Create save"}
+        </button>
+      </form>
+    </main>
+  );
 }
