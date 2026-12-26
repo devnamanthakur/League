@@ -8,8 +8,28 @@ export type RawSeasonCompetitionRow = {
   pointswin: number;
   pointsloss: number;
   pointsdraw: number;
-  tiebreakers: Tiebreaker[];
+  tiebreakers: Tiebreaker[] | string;
 };
+
+// node-postgres has no parser for the custom enum array type
+// `tiebreakers_rule[]`, so it arrives as a raw Postgres array literal
+// ("{a,b,c}") rather than a JS array. Parse both shapes.
+function normalizeTiebreakers(value: unknown): Tiebreaker[] {
+  if (Array.isArray(value)) {
+    return value as Tiebreaker[];
+  }
+  if (typeof value !== "string") {
+    return [];
+  }
+  const body = value.trim().replace(/^\{/, "").replace(/\}$/, "");
+  if (body === "") {
+    return [];
+  }
+  return body
+    .split(",")
+    .map((part) => part.trim().replace(/^"|"$/g, ""))
+    .filter((part) => part.length > 0) as Tiebreaker[];
+}
 
 function normalizeSeasonCompetitionRow(
   row: RawSeasonCompetitionRow,
@@ -21,7 +41,7 @@ function normalizeSeasonCompetitionRow(
     pointsWin: row.pointswin,
     pointsLoss: row.pointsloss,
     pointsDraw: row.pointsdraw,
-    tiebreakers: row.tiebreakers,
+    tiebreakers: normalizeTiebreakers(row.tiebreakers),
   };
 }
 
