@@ -127,4 +127,11 @@
   html {
     @apply font-sans;
   }
+  /* Page roots are flex items in App's centered wrapper; allow them to
+     shrink to the viewport so wide tables scroll inside their container
+     instead of overflowing/clipping the page. */
+  main {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
