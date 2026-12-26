@@ -1,5 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
+import { CircleAlertIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { authApi, getErrorMessage } from "@/lib/api";
 
 export default function LogInPage() {
@@ -32,59 +46,69 @@ export default function LogInPage() {
   }
 
   return (
-    <main>
-      <form onSubmit={handleSubmit} className="grid grid-row-3 gap-3 text-xl">
-        <h1>Log In</h1>
+    <main className="w-full max-w-sm">
+      <Card>
+        <CardHeader>
+          <CardTitle>Log In</CardTitle>
+          <CardDescription>
+            Enter your email and password to continue.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit}>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  id="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  type="email"
+                  autoComplete="email"
+                  required
+                />
+              </Field>
 
-        <label className="grid gap-1" htmlFor="email">
-          <span>Email:</span>
-          <input
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            autoComplete="email"
-            required
-            className="border-2"
-          />
-        </label>
+              <Field>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type="password"
+                  autoComplete="current-password"
+                  minLength={8}
+                  maxLength={25}
+                  required
+                />
+              </Field>
 
-        <label className="grid gap-1" htmlFor="password">
-          <span>Password:</span>
-          <input
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            autoComplete="current-password"
-            minLength={8}
-            maxLength={25}
-            required
-            className="border-2"
-          />
-        </label>
+              {errorMessage && (
+                <Alert variant="destructive">
+                  <CircleAlertIcon />
+                  <AlertTitle>Log in failed</AlertTitle>
+                  <AlertDescription>{errorMessage}</AlertDescription>
+                </Alert>
+              )}
 
-        {errorMessage && (
-          <p role="alert" className="text-red-500">
-            {errorMessage}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="border-2 rounded-md"
-        >
-          {isSubmitting ? "Logging in…" : "Log in"}
-        </button>
-
-        <p className="text-base">
-          Need an account?{" "}
-          <Link to="/signup" className="underline">
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Spinner data-icon="inline-start" />}
+                {isSubmitting ? "Logging in…" : "Log in"}
+              </Button>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter className="justify-center gap-1 text-sm text-muted-foreground">
+          Need an account?
+          <Button
+            variant="link"
+            render={<Link to="/signup" />}
+            nativeButton={false}
+          >
             Sign up
-          </Link>
-        </p>
-      </form>
+          </Button>
+        </CardFooter>
+      </Card>
     </main>
   );
 }
