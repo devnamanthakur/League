@@ -32,8 +32,10 @@ db/pool.ts   Postgres
 
 ```
 League/
-├─ package.json                       # root scripts (dev, test, typecheck, migrate, db:up)
-├─ pnpm-workspace.yaml                # apps/*, packages/*
+├─ package.json                       # metadata + root scripts (dev, build, start, preview, lint, test, ...)
+├─ pnpm-workspace.yaml                # workspace layout, exact version pinning
+├─ eslint.config.mjs                  # shared ESLint config (server, shared, React)
+├─ scripts/clean.mjs                  # cross-platform clean helper
 ├─ tsconfig.base.json                 # shared TS config
 ├─ docker-compose.yml                 # postgres:16 + adminer
 ├─ .gitignore
@@ -42,20 +44,22 @@ League/
 ├─ apps/
 │  ├─ server/                         # @league/server
 │  │  ├─ package.json
-│  │  ├─ tsconfig.json
+│  │  ├─ tsconfig.json                # typecheck/dev config (shared source paths)
+│  │  ├─ tsconfig.build.json          # tsc production build → dist/
 │  │  ├─ vitest.config.ts
 │  │  ├─ .env.example                 # DATABASE_URL, SESSION_SECRET, PORT
 │  │  ├─ db/
 │  │  │  ├─ migrations/
 │  │  │  │  ├─ 001_init.sql
 │  │  │  │  └─ 002_indexes.sql        # numbered, run in order
-│  │  │  ├─ migrate.ts                # hand-rolled migration runner
-│  │  │  ├─ seed.ts                   # PRESET_TEAM + PRESET_COMPETITION (bulk insert)
 │  │  │  └─ ratings/                  # offline ratings-fitting pipeline (fit_ratings.py)
 │  │  └─ src/
 │  │     ├─ main.ts                   # bootstrap (listen)
 │  │     ├─ app.ts                    # express app + route mounting
 │  │     ├─ config.ts                 # env parsing (validates DATABASE_URL, SESSION_SECRET)
+│  │     ├─ cli/
+│  │     │  ├─ migrate.ts             # hand-rolled migration runner (built → dist/cli)
+│  │     │  └─ seed.ts                # PRESET_TEAM + PRESET_COMPETITION (bulk insert)
 │  │     ├─ db/
 │  │     │  ├─ pool.ts                # pg Pool + query()
 │  │     │  └─ queries/               # SQL only, one file per resource
@@ -150,15 +154,25 @@ Vue Router and Pinia; see `apps/client/vue/README.md`.
 ```bash
 pnpm install
 
-# database (Postgres on host port 5433, Adminer on 8080)
-pnpm db:up
-pnpm migrate
-pnpm --filter @league/server exec tsx db/seed.ts
-
-# dev (server :8000 + React client :5173 + Vue client :5174 in parallel)
+# dev: tsx server :8000 + React client :5173 + Vue client :5174 (no build needed)
 pnpm dev
 
+# database (Postgres :5433, Adminer :8080)
+# migrate/seed run compiled JS, so build shared + server first
+pnpm db:up
+pnpm build
+pnpm migrate
+pnpm --filter @league/server seed
+
+# production builds / runs
+pnpm build          # shared → server (tsc) + React/Vue (Vite), in dependency order
+pnpm start          # compiled server + frontend builds (frontend start delegates to build)
+pnpm preview        # serve React :4173 and Vue :4174 production builds
+
 # checks
-pnpm test
+pnpm lint
+pnpm lint:fix
 pnpm typecheck
+pnpm test
+pnpm clean          # remove dist/, coverage/, and local build caches
 ```
