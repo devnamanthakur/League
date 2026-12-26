@@ -33,7 +33,7 @@ export default function DashboardPage() {
     try {
       await authApi.logOut();
       // Only leave the dashboard once the server has cleared the session.
-      navigate("/login", { replace: true });
+      void navigate("/login", { replace: true });
     } catch (error) {
       setErrorMessage(
         getErrorMessage(error, "There was an error logging out."),
@@ -92,7 +92,9 @@ export default function DashboardPage() {
         <CardFooter>
           <Button
             variant="outline"
-            onClick={handleLoggingOut}
+            onClick={() => {
+              void handleLoggingOut();
+            }}
             disabled={isLoggingOut}
           >
             {isLoggingOut ? (

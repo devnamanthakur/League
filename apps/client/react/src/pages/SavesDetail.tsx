@@ -328,7 +328,12 @@ export default function SavesDetailPage() {
           </CardHeader>
           <CardContent>
             {save.status === "lobby" ? (
-              <Button onClick={handleStartSave} disabled={isStarting}>
+              <Button
+                onClick={() => {
+                  void handleStartSave();
+                }}
+                disabled={isStarting}
+              >
                 {isStarting ? (
                   <Spinner data-icon="inline-start" />
                 ) : (
@@ -337,7 +342,11 @@ export default function SavesDetailPage() {
                 {isStarting ? "Starting…" : "Start save"}
               </Button>
             ) : (
-              <form onSubmit={handleForceSim}>
+              <form
+                onSubmit={(event) => {
+                  void handleForceSim(event);
+                }}
+              >
                 <FieldGroup className="flex-row flex-wrap items-end gap-3">
                   <Field className="w-40">
                     <FieldLabel htmlFor="force-matchday">
@@ -463,7 +472,9 @@ export default function SavesDetailPage() {
                         ) : (
                           <Button
                             size="sm"
-                            onClick={() => handlePickTeam(team.teamId)}
+                            onClick={() => {
+                              void handlePickTeam(team.teamId);
+                            }}
                             disabled={pickingTeamId != null}
                           >
                             {pickingTeamId === team.teamId && (
