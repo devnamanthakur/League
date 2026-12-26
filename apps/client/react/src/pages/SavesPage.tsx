@@ -1,6 +1,7 @@
 import type { Save } from "@league/shared";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { getErrorMessage, isAbortError, savesApi } from "@/lib/api";
 
 export default function SavesPage() {
   const [saves, setSaves] = useState<Save[]>([]);
@@ -8,47 +9,45 @@ export default function SavesPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadSaves() {
       try {
-        const response = await fetch("/api/saves", {
-          method: "GET",
-        });
-
-        if (!response.ok) {
-          const problem = (await response.json()) as { message?: string };
-          setErrorMessage(
-            problem.message ?? "There is an error loading the saves",
-          );
-          return;
-        }
-
-        const data = (await response.json()) as { saves: Save[] };
-        setSaves(data.saves);
-      } catch {
-        setErrorMessage("Could not reach the server");
+        const loaded = await savesApi.list(controller.signal);
+        setSaves(loaded);
+      } catch (error) {
+        if (isAbortError(error)) return;
+        setErrorMessage(
+          getErrorMessage(error, "There was an error loading the saves."),
+        );
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     }
+
     void loadSaves();
+    return () => controller.abort();
   }, []);
 
   return (
     <main>
       <h1>SAVES</h1>
-      <h2>Saves that you are part of :</h2>
-      {errorMessage && <p>{errorMessage}</p>}
+      <h2>Saves that you are part of:</h2>
+
       {isLoading ? (
-        <p>Your saves are loading</p>
-      ) : saves.length == 0 ? (
-        <p>You Have no saves</p>
+        <p>Your saves are loading…</p>
+      ) : errorMessage ? (
+        <p role="alert" className="text-red-500">
+          {errorMessage}
+        </p>
+      ) : saves.length === 0 ? (
+        <p>You have no saves yet.</p>
       ) : (
         <ul>
           {saves.map((save) => (
             <li key={save.saveId}>
               <Link to={`/saves/${save.saveId}`}>
-                <span>{save.name}</span>
-                <span>{save.status}</span>
+                <span>{save.name}</span> <span>{save.status}</span>
               </Link>
             </li>
           ))}

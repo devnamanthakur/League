@@ -1,33 +1,30 @@
-import React from "react";
-import { useState, useEffect, type SubmitEvent } from "react";
-import { useNavigate, Link } from "react-router";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { authApi, getErrorMessage } from "@/lib/api";
 
-export default function DashBoard() {
+export default function DashboardPage() {
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [successMessage, setSuccessMessage] = useState<string>("");
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
-  async function handleLoggingOut(
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-  ) {
-    e.preventDefault();
+
+  async function handleLoggingOut() {
+    if (isLoggingOut) return;
+
+    setErrorMessage("");
     setIsLoggingOut(true);
     try {
-      const response = await fetch("/api/auth/logOut", {
-        method: "POST",
-      });
-      if(!response.ok){
-      const problem = (await response.json()) as { message: string };
-      setErrorMessage(problem.message ?? "There is an error logging out");
-      }
- 
-
-      //when the server sides send ok response then switch the page to login
+      await authApi.logOut();
+      // Only leave the dashboard once the server has cleared the session.
       navigate("/login", { replace: true });
+    } catch (error) {
+      setErrorMessage(
+        getErrorMessage(error, "There was an error logging out."),
+      );
     } finally {
       setIsLoggingOut(false);
     }
   }
+
   return (
     <main>
       <h1>Dashboard</h1>
@@ -41,11 +38,17 @@ export default function DashBoard() {
       >
         {isLoggingOut ? "Logging out…" : "Log out"}
       </button>
-      {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+      {errorMessage && (
+        <p role="alert" className="text-red-500">
+          {errorMessage}
+        </p>
+      )}
 
-      <Link to="/create-save">Create Save</Link>
-      <Link to="/join-save">Join Save</Link>
-      <Link to="/saves">Saves</Link>
+      <nav className="grid gap-2">
+        <Link to="/create-save">Create Save</Link>
+        <Link to="/join-save">Join Save</Link>
+        <Link to="/saves">Saves</Link>
+      </nav>
     </main>
   );
 }

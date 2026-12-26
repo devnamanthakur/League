@@ -9,8 +9,25 @@ const columns: readonly LeagueColumn<FixtureWithResult>[] = [
     align: "end",
     headerClassName: "w-28",
   },
-  { id: "homeTeam", header: "Home team", cell: (fixture) => fixture.homeTeamName },
-  { id: "awayTeam", header: "Away team", cell: (fixture) => fixture.awayTeamName },
+  {
+    id: "homeTeam",
+    header: "Home team",
+    cell: (fixture) => fixture.homeTeamName,
+  },
+  {
+    id: "awayTeam",
+    header: "Away team",
+    cell: (fixture) => fixture.awayTeamName,
+  },
+  {
+    id: "score",
+    header: "Score",
+    cell: (fixture) =>
+      fixture.result
+        ? `${fixture.result.homeGoals} – ${fixture.result.awayGoals}`
+        : "—",
+    align: "end",
+  },
 ];
 
 interface FixturesTableProps {

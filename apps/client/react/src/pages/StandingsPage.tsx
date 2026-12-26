@@ -2,43 +2,60 @@ import type { StandingRow } from "@league/shared";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { StandingsTable } from "@/components/league-table";
+import { getErrorMessage, isAbortError, savesApi } from "@/lib/api";
 
-export default function StandingPage(){
+export default function StandingsPage() {
+  const { saveId } = useParams<{ saveId: string }>();
+  const [standings, setStandings] = useState<StandingRow[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    const {saveId}=useParams<{saveId:string}>()
-    const [standings,setStandings]=useState<StandingRow[]>([])
-    const [errorMessage,setErrorMessage]=useState<string>("")
-    const [isLoading,setIsLoading]=useState<boolean>(true)
-    useEffect(()=>{
-        async function loadStandings(){
-            const response=await fetch(`/api/saves/${saveId}/standings`)
-            if(!response.ok){
-                const problem= (await response.json()) as {message:string}
-                setErrorMessage(problem.message??"There was an error loading the standings")
-                setIsLoading(false)
-                return
-            }
+  useEffect(() => {
+    const controller = new AbortController();
 
-            const data =(await response.json()) as {standings:StandingRow[]}
-            setStandings(data.standings)
-            setIsLoading(false)
-        }
+    async function loadStandings() {
+      setIsLoading(true);
+      setErrorMessage("");
+      setStandings([]);
 
-        void loadStandings()
-    },[saveId])
+      if (!saveId) {
+        setErrorMessage("No save selected.");
+        setIsLoading(false);
+        return;
+      }
 
+      try {
+        const data = await savesApi.getStandings(saveId, controller.signal);
+        setStandings(data.standings);
+      } catch (error) {
+        if (isAbortError(error)) return;
+        setErrorMessage(
+          getErrorMessage(error, "There was an error loading the standings."),
+        );
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    }
 
-    return (
-        <main>
-            <h1>
-                STANDINGS:
-            </h1>
-            {errorMessage && <p>{errorMessage}</p>}
-            {isLoading ? (<p>competitions are loading</p>):standings.length === 0 ? (<p>There are no standings for you</p>)
-            :(
-            <StandingsTable standings={standings} />
-            )}
+    void loadStandings();
+    return () => controller.abort();
+  }, [saveId]);
 
-         </main>
-    )
+  return (
+    <main>
+      <h1>STANDINGS:</h1>
+
+      {isLoading ? (
+        <p>Standings are loading…</p>
+      ) : errorMessage ? (
+        <p role="alert" className="text-red-500">
+          {errorMessage}
+        </p>
+      ) : standings.length === 0 ? (
+        <p>There are no standings for this save yet.</p>
+      ) : (
+        <StandingsTable standings={standings} />
+      )}
+    </main>
+  );
 }

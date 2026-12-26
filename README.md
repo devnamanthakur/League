@@ -90,11 +90,18 @@ League/
 │        └─ src/
 │           ├─ main.tsx               # React root + TanStack Query provider
 │           ├─ App.tsx
-│           ├─ router.tsx             # /, /login, /signup, /dashboard
+│           ├─ router.tsx             # /, /login, /signup, /dashboard, /saves/* (+ auth guards, catch-all)
+│           ├─ lib/api.ts             # shared fetch helper + API modules (native fetch, no query cache)
 │           ├─ pages/
 │           │  ├─ LoginPage.tsx       # POST /api/auth/logIn
 │           │  ├─ SignUpPage.tsx      # POST /api/auth/signUp
-│           │  └─ DashboardPage.tsx   # placeholder
+│           │  ├─ DashboardPage.tsx   # links + logout
+│           │  ├─ CreateSavePage.tsx  # GET /api/competitions, POST /api/saves
+│           │  ├─ JoinSavePage.tsx    # POST /api/saves/joinSave
+│           │  ├─ SavesPage.tsx       # GET /api/saves
+│           │  ├─ SavesDetail.tsx     # save detail, team pick, host start/force-sim
+│           │  ├─ FixturesPage.tsx    # GET fixtures + POST result entry
+│           │  └─ StandingsPage.tsx   # GET standings
 │           ├─ components/            # shared UI components (.gitkeep)
 │           ├─ hooks/                 # shared hooks (.gitkeep)
 │           ├─ store/                 # zustand stores (.gitkeep)

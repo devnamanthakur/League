@@ -14,9 +14,29 @@ const columns: readonly LeagueColumn<StandingRow>[] = [
     header: "Team",
     cell: (row) => row.teamName,
   },
+  { id: "played", header: "P", cell: (row) => row.gamesPlayed, align: "end" },
   { id: "won", header: "W", cell: (row) => row.won, align: "end" },
   { id: "draw", header: "D", cell: (row) => row.draw, align: "end" },
   { id: "loss", header: "L", cell: (row) => row.loss, align: "end" },
+  {
+    id: "goalsFor",
+    header: "GF",
+    cell: (row) => row.goalsScored,
+    align: "end",
+  },
+  {
+    id: "goalsAgainst",
+    header: "GA",
+    cell: (row) => row.goalsConceded,
+    align: "end",
+  },
+  {
+    id: "goalDifference",
+    header: "GD",
+    cell: (row) =>
+      row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference,
+    align: "end",
+  },
   {
     id: "points",
     header: "Pts",

@@ -1,38 +1,38 @@
-import type { Competition, Save } from "@league/shared";
-import { useEffect, useState, type SubmitEvent } from "react";
+import type { Competition } from "@league/shared";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router";
+import {
+  competitionsApi,
+  getErrorMessage,
+  isAbortError,
+  savesApi,
+} from "@/lib/api";
 
 export default function CreateSavePage() {
   const [name, setName] = useState<string>("");
   const [competitionId, setCompetitionId] = useState<string>("");
   const [competitions, setCompetitions] = useState<Competition[]>([]);
+  const [isLoadingCompetitions, setIsLoadingCompetitions] =
+    useState<boolean>(true);
 
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [successMessage, setSuccessMessage] = useState<string>("");
-  const [isSubmitting, setIsSubmmmiting] = useState<boolean>(false);
+  const [createdSaveId, setCreatedSaveId] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadCompetitions() {
       try {
-        const response = await fetch("/api/competitions", {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          const problem = (await response.json()) as { message?: string };
-          setErrorMessage(problem.message ?? "Could not load competitions");
-          return;
-        }
-
-        //if the response is ok then store the competitions array into the data and set competitions
-        const data = (await response.json()) as { competitions: Competition[] };
-        setCompetitions(data.competitions);
+        const loaded = await competitionsApi.list(controller.signal);
+        setCompetitions(loaded);
       } catch (error) {
         // Abort is expected on unmount / StrictMode remount — ignore it.
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
-        setErrorMessage("Could not reach the server");
+        if (isAbortError(error)) return;
+        setErrorMessage(getErrorMessage(error, "Could not load competitions"));
+      } finally {
+        if (!controller.signal.aborted) setIsLoadingCompetitions(false);
       }
     }
 
@@ -41,80 +41,101 @@ export default function CreateSavePage() {
     return () => controller.abort(); // cleanup: cancel on unmount / re-run
   }, []);
 
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  const competitionPlaceholder = isLoadingCompetitions
+    ? "Loading competitions…"
+    : competitions.length === 0
+      ? "No competitions available"
+      : "Select a competition";
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    setErrorMessage("");
+    setSuccessMessage("");
+    setCreatedSaveId("");
+    setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/saves", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ name, competitionId }),
+      const save = await savesApi.create({
+        name: name.trim(),
+        competitionId,
       });
 
-      if (!response.ok) {
-        const problem = await (response.json() as { message?: string });
-        setErrorMessage(problem.message ?? "Sorry create save failed");
-        return;
-      }
-
-      const { save } = (await response.json()) as { save: Save };
-
       setSuccessMessage(
-        `Save ${save.name} created ! invite code is ${save.inviteCode}`,
+        `Save "${save.name}" created! Invite code: ${save.inviteCode}`,
       );
-
+      setCreatedSaveId(save.saveId);
       setName("");
       setCompetitionId("");
     } catch (error) {
-      if (error instanceof Error) {
-        setErrorMessage(error.message);
-      } else {
-        setErrorMessage("Something went wrong");
-      }
+      setErrorMessage(
+        getErrorMessage(error, "Sorry, creating the save failed."),
+      );
     } finally {
-      setIsSubmmmiting(true);
+      setIsSubmitting(false);
     }
   }
+
   return (
     <main>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="grid gap-3 text-xl">
         <h1>Create Save</h1>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          minLength={4}
-          maxLength={20}
-          required
-        />
 
-        <h2>competition</h2>
-        <select
-          value={competitionId}
-          onChange={(e) => setCompetitionId(e.target.value)}
-          required
-          disabled={competitionId.length === 0}
-        >
-          <option value="" disabled>
-            {competitionId.length === 0
-              ? "Loading competitions…"
-              : "Select a competition"}
-          </option>
+        <label className="grid gap-1" htmlFor="save-name">
+          <span>Save name:</span>
+          <input
+            id="save-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            minLength={4}
+            maxLength={20}
+            required
+            className="border-2"
+          />
+        </label>
 
-          {competitions.map((c) => (
-            <option key={c.competitionId} value={c.competitionId}>
-              {c.name}
+        <label className="grid gap-1" htmlFor="competition">
+          <span>Competition:</span>
+          <select
+            id="competition"
+            value={competitionId}
+            onChange={(e) => setCompetitionId(e.target.value)}
+            required
+            disabled={isLoadingCompetitions || competitions.length === 0}
+            className="border-2"
+          >
+            <option value="" disabled>
+              {competitionPlaceholder}
             </option>
-          ))}
-        </select>
+            {competitions.map((c) => (
+              <option key={c.competitionId} value={c.competitionId}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
-        {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-        {successMessage && <p className="text-green-600">{successMessage}</p>}
+        {errorMessage && (
+          <p role="alert" className="text-red-500">
+            {errorMessage}
+          </p>
+        )}
+        {successMessage && (
+          <p role="status" className="text-green-600">
+            {successMessage}
+          </p>
+        )}
+        {createdSaveId && (
+          <Link to={`/saves/${createdSaveId}`} className="underline">
+            Open the new save
+          </Link>
+        )}
 
         <button
           type="submit"
           disabled={isSubmitting || competitionId.length === 0}
+          className="border-2 rounded-md"
         >
           {isSubmitting ? "Creating…" : "Create save"}
         </button>
