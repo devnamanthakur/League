@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { requireAuth, type AuthRequest } from "../middleware/auth";
-import { validate } from "../middleware/validate";
+import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
+import { validate } from "../middleware/validate.ts";
 import {
   saveIdInput,
   autoSimInput,
@@ -17,7 +17,7 @@ import {
   enableAutoSim,
   listOfMembers,
   removeMember,
-} from "../services/saveMembersService";
+} from "../services/saveMembersService.ts";
 const router: Router = Router();
 
 router.post(

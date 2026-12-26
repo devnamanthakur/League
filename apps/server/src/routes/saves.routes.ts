@@ -5,7 +5,7 @@ import {
   getSaveTeams,
   listSaves,
   startSave,
-} from "../services/saveService";
+} from "../services/saveService.ts";
 import {
   saveInput,
   saveIdInput,
@@ -18,13 +18,13 @@ import {
   forceSimInput,
   type ForceSimInput,
 } from "@league/shared";
-import { requireAuth, type AuthRequest } from "../middleware/auth";
-import { validate, validateParams } from "../middleware/validate";
+import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
+import { validate, validateParams } from "../middleware/validate.ts";
 import type { Request, Response } from "express";
-import { joinSave } from "../services/saveMembersService";
-import { listSaveFixtures } from "../services/fixtureService";
-import { getStandings } from "../services/standingsService";
-import { forceSimMatchday } from "../services/resultService";
+import { joinSave } from "../services/saveMembersService.ts";
+import { listSaveFixtures } from "../services/fixtureService.ts";
+import { getStandings } from "../services/standingsService.ts";
+import { forceSimMatchday } from "../services/resultService.ts";
 
 const router: Router = Router();
 

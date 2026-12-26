@@ -6,9 +6,9 @@ import {
   type FixtureIdInput,
   type ResultInput,
 } from "@league/shared";
-import { requireAuth, type AuthRequest } from "../middleware/auth";
-import { validate, validateParams } from "../middleware/validate";
-import { enterResult } from "../services/resultService";
+import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
+import { validate, validateParams } from "../middleware/validate.ts";
+import { enterResult } from "../services/resultService.ts";
 
 const router: Router = Router();
 
