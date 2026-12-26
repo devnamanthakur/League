@@ -22,12 +22,20 @@ export default function LogInPage() {
         headers: {
           "content-type": "application/json",
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       if (!response.ok) {
-        const problem = await (response.json() as { message?: string });
+        const problem = (await response.json()) as {
+          message?: string;
+          data?: Array<{ path?: (string | number)[]; message?: string }>;
+        };
+        const detail = problem.data
+          ?.map((issue) => `${issue.path?.join(".")}: ${issue.message}`)
+          .join("; ");
         setErrorMessage(
-          problem.message ?? "Srry log in failed please try again",
+          detail ??
+            problem.message ??
+            "Srry log in failed please try again",
         );
         return;
       }
@@ -56,14 +64,23 @@ export default function LogInPage() {
         <input
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          type="email"
+          autoComplete="email"
+          required
           className="border-2"
         />
         <h2>Password</h2>
         <input
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          type="password"
+          autoComplete="current-password"
+          minLength={8}
+          maxLength={25}
+          required
           className="border-2"
         />
+        {errorMessage && <p className="text-red-500">{errorMessage}</p>}
         <button type="submit" className="border-2 rounded-md">
           Submit
         </button>
