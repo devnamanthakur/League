@@ -3,7 +3,7 @@ import {
   type Fixture,
   type Tiebreaker,
 } from "@league/shared";
-import { TEAMS_PER_LEAGUE_MIN } from "@league/shared";
+import { MIN_ACTIVE_MEMBERS, TEAMS_PER_LEAGUE_MIN } from "@league/shared";
 import { type save_status, type member_status } from "@league/shared";
 
 //TYPES
@@ -310,10 +310,10 @@ export function validateCanStart(Cs: StartInput) {
     }
   }
 
-  if (activeMembers < TEAMS_PER_LEAGUE_MIN) {
+  if (activeMembers < MIN_ACTIVE_MEMBERS) {
     throw new ValidationError(
       "LOBBY_INACTIVE",
-      `A league needs at least ${TEAMS_PER_LEAGUE_MIN} active members`,
+      `A league needs at least ${MIN_ACTIVE_MEMBERS} active member`,
     );
   }
 }

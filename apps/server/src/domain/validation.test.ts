@@ -544,19 +544,17 @@ describe("validateCanStart", () => {
     );
   });
 
-  it("rejects a lobby below the minimum number of active members", () => {
+  it("accepts a solo lobby with only the host as an active member", () => {
     const roster = teamIds(TEAMS_PER_LEAGUE_MIN);
 
-    expectCode(
-      () =>
-        validateCanStart(
-          makeStartInput({
-            members: [member({ userId: "user-1", teamId: roster[0]! })],
-            roster,
-          }),
-        ),
-      "LOBBY_INACTIVE",
-    );
+    expect(() =>
+      validateCanStart(
+        makeStartInput({
+          members: [member({ userId: "user-1", teamId: roster[0]! })],
+          roster,
+        }),
+      ),
+    ).not.toThrow();
   });
 
   it("ignores removed members without teams", () => {

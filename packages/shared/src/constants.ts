@@ -31,6 +31,7 @@ export type JsonValue =
   | { [key: string]: JsonValue };
 
 export const TEAMS_PER_LEAGUE_MIN=2;
+export const MIN_ACTIVE_MEMBERS=1;
 export const TEAMS_PER_LEAGUE_MAX=36;//for champions league as there are 36 teams in champions league 
 
 export type TeamSeed={
