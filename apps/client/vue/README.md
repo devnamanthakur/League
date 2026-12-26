@@ -1,8 +1,8 @@
 # @league/client-vue
 
 Vue 3 client for League, the Vue counterpart of `@league/client-react`
-(`apps/client/react/`). Same routes, pages, and styling; built with Vue
-Router, Pinia, and TanStack Vue Query.
+(`apps/client/react/`). Same pages and styling; built with Vue Router and
+Pinia.
 
 ## Commands
 
@@ -23,8 +23,9 @@ the React client keeps port 5173.
 
 ```
 src/
-├─ router/index.ts   # routes: / → /login, /signup, /login, /dashboard, /saves/new
-├─ pages/            # LoginPage.vue, SignUpPage.vue, DashboardPage.vue, CreateSavePage.vue
+├─ router/index.ts   # routes: / → /login, /signup, /login, /dashboard, /saves, /saves/new, /saves/:saveId
+├─ pages/            # LoginPage.vue, SignUpPage.vue, DashboardPage.vue, CreateSavePage.vue, SavesPage.vue, SavesDetailPage.vue
+├─ lib/api.ts        # typed fetch wrapper + API helpers
 ├─ components/       # shared components
 ├─ composables/      # shared reactive logic
 └─ styles/index.css  # Tailwind v4 entry

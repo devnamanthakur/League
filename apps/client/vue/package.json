@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@league/shared": "workspace:*",
-    "@tanstack/vue-query": "^5.104.4",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1",

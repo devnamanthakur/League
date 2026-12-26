@@ -1,42 +1,33 @@
 <script setup lang="ts">
-import type { Competition, Save } from "@league/shared";
-import { computed, onMounted, onUnmounted, shallowRef } from "vue";
+import type { Competition } from "@league/shared";
+import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
+import { competitionsApi, getErrorMessage, isAbortError, savesApi } from "@/lib/api";
 
-// POST /api/saves → saves.routes.ts (requireAuth + validate(saveInput))
 const name = shallowRef("");
 const competitionId = shallowRef("");
 const competitions = shallowRef<Competition[]>([]);
 
 const errorMessage = shallowRef("");
 const successMessage = shallowRef("");
+const isLoadingCompetitions = shallowRef(true);
 const isSubmitting = shallowRef(false);
 
-const canSubmit = computed(() => !isSubmitting.value && competitions.value.length > 0);
-
 const competitionPlaceholder = computed(() =>
-  competitions.value.length === 0 ? "Loading competitions…" : "Select a competition",
+  isLoadingCompetitions.value ? "Loading competitions…" : "Select a competition",
 );
+
+const canSubmit = computed(() => competitionId.value !== "" && !isSubmitting.value);
 
 const controller = new AbortController();
 
 async function loadCompetitions() {
   try {
-    const response = await fetch("/api/competitions", {
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      const problem = (await response.json()) as { message?: string };
-      errorMessage.value = problem.message ?? "Could not load competitions";
-      return;
-    }
-
-    const data = (await response.json()) as { competitions: Competition[] };
-    competitions.value = data.competitions;
+    competitions.value = await competitionsApi.list(controller.signal);
   } catch (error) {
-    // Abort is expected when leaving the page mid-request — ignore it.
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    errorMessage.value = "Could not reach the server";
+    if (isAbortError(error)) return;
+    errorMessage.value = getErrorMessage(error, "Could not load competitions");
+  } finally {
+    isLoadingCompetitions.value = false;
   }
 }
 
@@ -44,7 +35,7 @@ onMounted(() => {
   void loadCompetitions();
 });
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   controller.abort();
 });
 
@@ -54,33 +45,16 @@ async function handleSubmit() {
   isSubmitting.value = true;
 
   try {
-    const response = await fetch("/api/saves", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        name: name.value.trim(),
-        competitionId: competitionId.value,
-      }),
+    const save = await savesApi.create({
+      name: name.value.trim(),
+      competitionId: competitionId.value,
     });
 
-    if (!response.ok) {
-      const problem = (await response.json()) as { message?: string };
-      errorMessage.value = problem.message ?? "Sorry, creating the save failed";
-      return;
-    }
-
-    const { save } = (await response.json()) as { save: Save };
     successMessage.value = `Save "${save.name}" created! Invite code: ${save.inviteCode}`;
     name.value = "";
     competitionId.value = "";
   } catch (error) {
-    if (error instanceof Error) {
-      errorMessage.value = error.message;
-    } else {
-      errorMessage.value = "Something went wrong";
-    }
+    errorMessage.value = getErrorMessage(error);
   } finally {
     isSubmitting.value = false;
   }
@@ -92,28 +66,36 @@ async function handleSubmit() {
     <form class="grid gap-3 text-xl" @submit.prevent="handleSubmit">
       <h1>Create Save</h1>
 
-      <h2>Save name:</h2>
-      <input v-model="name" type="text" minlength="4" maxlength="20" required class="border-2" />
+      <label class="grid gap-1">
+        <span>Save name:</span>
+        <input v-model="name" type="text" minlength="4" maxlength="20" required class="border-2" />
+      </label>
 
-      <h2>Competition:</h2>
-      <select
-        v-model="competitionId"
-        required
-        :disabled="competitions.length === 0"
-        class="border-2"
-      >
-        <option value="" disabled>{{ competitionPlaceholder }}</option>
-        <option
-          v-for="competition in competitions"
-          :key="competition.competitionId"
-          :value="competition.competitionId"
+      <label class="grid gap-1">
+        <span>Competition:</span>
+        <select
+          v-model="competitionId"
+          required
+          :disabled="isLoadingCompetitions || competitions.length === 0"
+          class="border-2"
         >
-          {{ competition.name }}
-        </option>
-      </select>
+          <option value="" disabled>{{ competitionPlaceholder }}</option>
+          <option
+            v-for="competition in competitions"
+            :key="competition.competitionId"
+            :value="competition.competitionId"
+          >
+            {{ competition.name }}
+          </option>
+        </select>
+      </label>
 
-      <p v-if="errorMessage" class="text-red-500">{{ errorMessage }}</p>
-      <p v-if="successMessage" class="text-green-600">{{ successMessage }}</p>
+      <p v-if="errorMessage" role="alert" class="text-red-500">
+        {{ errorMessage }}
+      </p>
+      <p v-if="successMessage" role="status" class="text-green-600">
+        {{ successMessage }}
+      </p>
 
       <button type="submit" :disabled="!canSubmit" class="border-2 rounded-md">
         {{ isSubmitting ? "Creating…" : "Create save" }}
