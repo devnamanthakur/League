@@ -55,8 +55,9 @@ function formatProblem(
   // Only use `data` when it actually carries human-readable messages —
   // `[]` must fall through to `message`, not render as an empty string.
   if (Array.isArray(problem?.data)) {
+    const items: unknown[] = problem.data;
     const details: string[] = [];
-    for (const issue of problem.data) {
+    for (const issue of items) {
       if (
         issue != null &&
         typeof issue === "object" &&
@@ -65,7 +66,7 @@ function formatProblem(
       ) {
         const path =
           "path" in issue && Array.isArray(issue.path)
-            ? issue.path.join(".")
+            ? (issue.path as unknown[]).map(String).join(".")
             : "";
         details.push(path ? `${path}: ${issue.message}` : issue.message);
       }
@@ -87,7 +88,7 @@ async function request<T>(
     response = await fetch(`/api${path}`, init);
   } catch (error) {
     if (isAbortError(error)) throw error;
-    throw new Error("Could not reach the server");
+    throw new Error("Could not reach the server", { cause: error });
   }
 
   if (!response.ok) {
