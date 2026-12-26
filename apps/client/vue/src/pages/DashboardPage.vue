@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { shallowRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import { authApi, getErrorMessage } from "@/lib/api";
+import { getErrorMessage } from "@/lib/api";
+import { useSessionStore } from "@/stores/session";
 
 const router = useRouter();
+const session = useSessionStore();
 
 const errorMessage = shallowRef("");
 const isLoggingOut = shallowRef(false);
 
-async function handleLogout() {
+async function handleLogOut() {
+  if (isLoggingOut.value) return;
+
   errorMessage.value = "";
   isLoggingOut.value = true;
 
   try {
-    await authApi.logOut();
+    await session.logOut();
+    // Only leave the dashboard once the server has cleared the session.
     await router.replace({ name: "login" });
   } catch (error) {
     errorMessage.value = getErrorMessage(error, "There was an error logging out.");
@@ -24,15 +29,15 @@ async function handleLogout() {
 </script>
 
 <template>
-  <main class="grid gap-3">
-    <h1 class="text-3xl font-bold">Dashboard</h1>
-    <h2 class="text-xl">Welcome to League!</h2>
+  <main>
+    <h1>Dashboard</h1>
+    <h2>WELCOME TO LEAGUE !!</h2>
 
     <button
       type="button"
       :disabled="isLoggingOut"
-      class="justify-self-start border-2 rounded-md px-3 py-1"
-      @click="handleLogout"
+      class="border-2 rounded-md"
+      @click="handleLogOut"
     >
       {{ isLoggingOut ? "Logging out…" : "Log out" }}
     </button>
@@ -42,9 +47,9 @@ async function handleLogout() {
     </p>
 
     <nav class="grid gap-2">
-      <RouterLink :to="{ name: 'create-save' }" class="underline"> Create Save </RouterLink>
-      <RouterLink to="/join-save" class="underline">Join Save</RouterLink>
-      <RouterLink :to="{ name: 'saves' }" class="underline">Saves</RouterLink>
+      <RouterLink :to="{ name: 'create-save' }">Create Save</RouterLink>
+      <RouterLink :to="{ name: 'join-save' }">Join Save</RouterLink>
+      <RouterLink :to="{ name: 'saves' }">Saves</RouterLink>
     </nav>
   </main>
 </template>

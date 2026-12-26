@@ -1,60 +1,57 @@
 <script setup lang="ts">
-import type { Competition } from "@league/shared";
-import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
-import { competitionsApi, getErrorMessage, isAbortError, savesApi } from "@/lib/api";
+import type { Save } from "@league/shared";
+import { computed, shallowRef } from "vue";
+import { RouterLink } from "vue-router";
+import { useAsyncData } from "@/composables/useAsyncData";
+import { competitionsApi, getErrorMessage, savesApi } from "@/lib/api";
 
 const name = shallowRef("");
 const competitionId = shallowRef("");
-const competitions = shallowRef<Competition[]>([]);
-
-const errorMessage = shallowRef("");
-const successMessage = shallowRef("");
-const isLoadingCompetitions = shallowRef(true);
+const createdSave = shallowRef<Save | null>(null);
+const submitError = shallowRef("");
 const isSubmitting = shallowRef(false);
 
-const competitionPlaceholder = computed(() =>
-  isLoadingCompetitions.value ? "Loading competitions…" : "Select a competition",
-);
-
-const canSubmit = computed(() => competitionId.value !== "" && !isSubmitting.value);
-
-const controller = new AbortController();
-
-async function loadCompetitions() {
-  try {
-    competitions.value = await competitionsApi.list(controller.signal);
-  } catch (error) {
-    if (isAbortError(error)) return;
-    errorMessage.value = getErrorMessage(error, "Could not load competitions");
-  } finally {
-    isLoadingCompetitions.value = false;
-  }
-}
-
-onMounted(() => {
-  void loadCompetitions();
+const {
+  data: competitions,
+  error: loadError,
+  pending: isLoadingCompetitions,
+  load: loadCompetitions,
+} = useAsyncData((signal) => competitionsApi.list(signal), {
+  fallbackError: "Could not load competitions",
 });
+void loadCompetitions();
 
-onBeforeUnmount(() => {
-  controller.abort();
+const competitionOptions = computed(() => competitions.value ?? []);
+const errorMessage = computed(() => loadError.value || submitError.value);
+const successMessage = computed(() =>
+  createdSave.value
+    ? `Save "${createdSave.value.name}" created! Invite code: ${createdSave.value.inviteCode}`
+    : "",
+);
+const competitionPlaceholder = computed(() => {
+  if (isLoadingCompetitions.value) return "Loading competitions…";
+  if (competitionOptions.value.length === 0) {
+    return "No competitions available";
+  }
+  return "Select a competition";
 });
 
 async function handleSubmit() {
-  errorMessage.value = "";
-  successMessage.value = "";
+  if (isSubmitting.value || competitionId.value.length === 0) return;
+
+  submitError.value = "";
+  createdSave.value = null;
   isSubmitting.value = true;
 
   try {
-    const save = await savesApi.create({
+    createdSave.value = await savesApi.create({
       name: name.value.trim(),
       competitionId: competitionId.value,
     });
-
-    successMessage.value = `Save "${save.name}" created! Invite code: ${save.inviteCode}`;
     name.value = "";
     competitionId.value = "";
   } catch (error) {
-    errorMessage.value = getErrorMessage(error);
+    submitError.value = getErrorMessage(error, "Sorry, creating the save failed.");
   } finally {
     isSubmitting.value = false;
   }
@@ -66,22 +63,31 @@ async function handleSubmit() {
     <form class="grid gap-3 text-xl" @submit.prevent="handleSubmit">
       <h1>Create Save</h1>
 
-      <label class="grid gap-1">
+      <label class="grid gap-1" for="save-name">
         <span>Save name:</span>
-        <input v-model="name" type="text" minlength="4" maxlength="20" required class="border-2" />
+        <input
+          id="save-name"
+          v-model="name"
+          type="text"
+          minlength="4"
+          maxlength="20"
+          required
+          class="border-2"
+        />
       </label>
 
-      <label class="grid gap-1">
+      <label class="grid gap-1" for="competition">
         <span>Competition:</span>
         <select
+          id="competition"
           v-model="competitionId"
           required
-          :disabled="isLoadingCompetitions || competitions.length === 0"
+          :disabled="isLoadingCompetitions || competitionOptions.length === 0"
           class="border-2"
         >
           <option value="" disabled>{{ competitionPlaceholder }}</option>
           <option
-            v-for="competition in competitions"
+            v-for="competition in competitionOptions"
             :key="competition.competitionId"
             :value="competition.competitionId"
           >
@@ -96,8 +102,19 @@ async function handleSubmit() {
       <p v-if="successMessage" role="status" class="text-green-600">
         {{ successMessage }}
       </p>
+      <RouterLink
+        v-if="createdSave"
+        :to="{ name: 'save-detail', params: { saveId: createdSave.saveId } }"
+        class="underline"
+      >
+        Open the new save
+      </RouterLink>
 
-      <button type="submit" :disabled="!canSubmit" class="border-2 rounded-md">
+      <button
+        type="submit"
+        :disabled="isSubmitting || competitionId.length === 0"
+        class="border-2 rounded-md"
+      >
         {{ isSubmitting ? "Creating…" : "Create save" }}
       </button>
     </form>
