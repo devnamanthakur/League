@@ -1,13 +1,13 @@
 import { readFile, readdir } from "node:fs/promises";
 import { Client } from "pg";
-import { config } from "../src/config.ts";
+import { config } from "../config.ts";
 
 // The job: run the .sql files one by one, in order, and keep a ledger of what ran.
 // config.ts already validates DATABASE_URL and throws a clear error if it's missing.
 const connectionString = config.databaseUrl;
-// Anchor the folder to THIS file, not the shell's cwd.
-// db/migrate.ts sits beside db/migrations/, so the relative path is "./migrations/".
-const migrationsDir = new URL("./migrations/", import.meta.url);
+// Anchor the folder to THIS file, not the shell's cwd. Both src/cli/migrate.ts
+// (dev) and dist/cli/migrate.js (build) resolve to apps/server/db/migrations.
+const migrationsDir = new URL("../../db/migrations/", import.meta.url);
 const LEDGER = "app_migrations";
 
 async function ensureLedger(client: Client): Promise<void> {

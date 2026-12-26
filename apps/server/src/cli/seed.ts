@@ -2,12 +2,10 @@ import { Client, type QueryResult } from "pg";
 import {
   PRESET_TEAM,
   PRESET_COMPETITION,
-} from "../../../packages/shared/src/constants.ts";
-import type {
-  TeamSeed,
-  CompetitionSeed,
-} from "../../../packages/shared/src/constants.ts";
-import { config } from "../src/config.ts";
+  type TeamSeed,
+  type CompetitionSeed,
+} from "@league/shared";
+import { config } from "../config.ts";
 
 const connectionString = config.databaseUrl;
 
