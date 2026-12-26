@@ -61,15 +61,17 @@ export default function FixturesPage() {
   const [awayGoals, setAwayGoals] = useState<string>("");
   const [resultError, setResultError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [previousSaveId, setPreviousSaveId] = useState(saveId);
 
-  useEffect(() => {
+  if (saveId !== previousSaveId) {
+    setPreviousSaveId(saveId);
     setMatchdayFilter("all");
     setSelectedFixtureId("");
     setHomeGoals("");
     setAwayGoals("");
     setResultError("");
     setNoticeMessage("");
-  }, [saveId]);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -272,7 +274,11 @@ export default function FixturesPage() {
                       </p>
                     ) : (
                       selectedFixture && (
-                        <form onSubmit={handleSubmit}>
+                        <form
+                          onSubmit={(event) => {
+                            void handleSubmit(event);
+                          }}
+                        >
                           <FieldGroup>
                             <Field>
                               <FieldLabel htmlFor="result-fixture">
