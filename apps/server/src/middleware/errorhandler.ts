@@ -39,6 +39,10 @@ export function errorHandler(
   _next: NextFunction,
 ) {
   if (err instanceof ApiError) {
+    console.error(
+      `[ApiError] ${_req.method} ${_req.originalUrl} -> ${err.statusCode} ${err.message}`,
+      err,
+    );
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,
@@ -47,6 +51,10 @@ export function errorHandler(
   }
 
   if (err instanceof ValidationError) {
+    console.error(
+      `[ValidationError] ${_req.method} ${_req.originalUrl} -> ${err.code} ${err.message}`,
+      err,
+    );
     return res.status(VALIDATION_STATUS[err.code] ?? 400).json({
       success: false,
       message: err.message,
