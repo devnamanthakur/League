@@ -1,6 +1,6 @@
 //defining types here 
 
-import type { ResultSource, Tiebreaker,save_status,modes,member_status,JsonValue } from "./constants";
+import type { ResultSource, Tiebreaker,save_status,modes,member_status,JsonValue } from "./constants.ts";
 
 
 export interface User{

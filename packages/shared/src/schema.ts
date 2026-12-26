@@ -1,7 +1,7 @@
 //this is used as a paraser when a user enters an input to check if it is right format or not 
 
 import * as z from "zod"
-import { INVITE_CODE_ALPHABET,INVITE_CODE_LENGTH,alphabet } from "./constants"
+import { INVITE_CODE_LENGTH,alphabet } from "./constants.ts"
 
 export const logInInput=z.object({
     email:z.email(),
