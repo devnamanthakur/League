@@ -12,7 +12,7 @@ import {
   generateScoreline,
   mulberry32,
   poissonSample,
-} from "./simEngine";
+} from "./simEngine.ts";
 
 function ratings(
   attackRating: number,
@@ -28,7 +28,11 @@ const BRENTFORD = ratings(86, 82, 80);
 
 function stubRandom(draws: number[]): () => number {
   let index = 0;
-  return () => draws[index++];
+  return () => {
+    const draw = draws[index++];
+    if (draw === undefined) throw new Error("stubRandom ran out of draws");
+    return draw;
+  };
 }
 
 function tallyOutcomes(

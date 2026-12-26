@@ -18,15 +18,15 @@ import {
   validateRosterSize,
   validateSeasonConfig,
   validateTeamClaim,
-  type CanJoinInput,
-  type CanStartInput,
+  type JoinInput,
+  type StartInput,
   type Config,
   type MemberSnapshot,
   type ResultEntryInput,
   type SaveOperations,
   type TeamClaimInput,
   type Validation_code,
-} from "./validation";
+} from "./validation.ts";
 
 function teamIds(count: number): string[] {
   return Array.from({ length: count }, (_, index) => `team-${index + 1}`);
@@ -59,7 +59,7 @@ function expectCode(fn: () => unknown, code: Validation_code): void {
   );
 }
 
-function makeCanJoinInput(overrides: Partial<CanJoinInput> = {}): CanJoinInput {
+function makeJoinInput(overrides: Partial<JoinInput> = {}): JoinInput {
   return {
     save_status: "lobby",
     userId: "user-new",
@@ -85,9 +85,9 @@ function makeTeamClaimInput(
   };
 }
 
-function makeCanStartInput(
-  overrides: Partial<CanStartInput> = {},
-): CanStartInput {
+function makeStartInput(
+  overrides: Partial<StartInput> = {},
+): StartInput {
   const roster = teamIds(TEAMS_PER_LEAGUE_MIN);
   const members = roster.map((teamId, index) =>
     member({ userId: `user-${index + 1}`, teamId }),
@@ -238,14 +238,14 @@ describe("validateLobbyCapacity", () => {
 
 describe("validateCanJoin", () => {
   it("allows a new user to join an open lobby", () => {
-    expect(() => validateCanJoin(makeCanJoinInput())).not.toThrow();
+    expect(() => validateCanJoin(makeJoinInput())).not.toThrow();
   });
 
   it.each(["active", "archived"] as const)(
     "rejects joining a save that is %s",
     (saveStatus) => {
       expectCode(
-        () => validateCanJoin(makeCanJoinInput({ save_status: saveStatus })),
+        () => validateCanJoin(makeJoinInput({ save_status: saveStatus })),
         "LOBBY_INACTIVE",
       );
     },
@@ -253,7 +253,7 @@ describe("validateCanJoin", () => {
 
   it("rejects a user who is already in the lobby", () => {
     expectCode(
-      () => validateCanJoin(makeCanJoinInput({ userId: "user-1" })),
+      () => validateCanJoin(makeJoinInput({ userId: "user-1" })),
       "ALREADYINLOBBY",
     );
   });
@@ -262,7 +262,7 @@ describe("validateCanJoin", () => {
     expectCode(
       () =>
         validateCanJoin(
-          makeCanJoinInput({
+          makeJoinInput({
             userId: "user-1",
             members: [member({ userId: "user-1", status: "removed" })],
           }),
@@ -278,14 +278,14 @@ describe("validateCanJoin", () => {
     );
 
     expectCode(
-      () => validateCanJoin(makeCanJoinInput({ members, roster })),
+      () => validateCanJoin(makeJoinInput({ members, roster })),
       "ROSTER_PICK_FULL",
     );
   });
 
   it("treats an empty roster as full (current behavior)", () => {
     expectCode(
-      () => validateCanJoin(makeCanJoinInput({ members: [], roster: [] })),
+      () => validateCanJoin(makeJoinInput({ members: [], roster: [] })),
       "ROSTER_PICK_FULL",
     );
   });
@@ -293,7 +293,7 @@ describe("validateCanJoin", () => {
   it("does not count removed members as active", () => {
     expect(() =>
       validateCanJoin(
-        makeCanJoinInput({
+        makeJoinInput({
           members: [member({ userId: "user-1", status: "removed" })],
         }),
       ),
@@ -304,7 +304,7 @@ describe("validateCanJoin", () => {
     expectCode(
       () =>
         validateCanJoin(
-          makeCanJoinInput({ save_status: "archived", userId: "user-1" }),
+          makeJoinInput({ save_status: "archived", userId: "user-1" }),
         ),
       "LOBBY_INACTIVE",
     );
@@ -319,7 +319,7 @@ describe("validateCanJoin", () => {
     expectCode(
       () =>
         validateCanJoin(
-          makeCanJoinInput({ userId: "user-1", members, roster }),
+          makeJoinInput({ userId: "user-1", members, roster }),
         ),
       "ALREADYINLOBBY",
     );
@@ -451,26 +451,26 @@ describe("validateTeamClaim", () => {
 
 describe("validateCanStart", () => {
   it("accepts a lobby where every active member has a unique valid team", () => {
-    expect(() => validateCanStart(makeCanStartInput())).not.toThrow();
+    expect(() => validateCanStart(makeStartInput())).not.toThrow();
   });
 
   it("rejects starting an active save", () => {
     expectCode(
-      () => validateCanStart(makeCanStartInput({ saveStatus: "active" })),
+      () => validateCanStart(makeStartInput({ saveStatus: "active" })),
       "SAVE_NOT_LOBBY",
     );
   });
 
   it("rejects starting an archived save", () => {
     expectCode(
-      () => validateCanStart(makeCanStartInput({ saveStatus: "archived" })),
+      () => validateCanStart(makeStartInput({ saveStatus: "archived" })),
       "SAVE_ARCHIVED",
     );
   });
 
   it("rejects a host who is not a member", () => {
     expectCode(
-      () => validateCanStart(makeCanStartInput({ hostUserId: "user-99" })),
+      () => validateCanStart(makeStartInput({ hostUserId: "user-99" })),
       "LOBBY_INACTIVE",
     );
   });
@@ -479,7 +479,7 @@ describe("validateCanStart", () => {
     expectCode(
       () =>
         validateCanStart(
-          makeCanStartInput({
+          makeStartInput({
             members: [
               member({ userId: "user-1", status: "removed", teamId: "team-1" }),
               member({ userId: "user-2", teamId: "team-2" }),
@@ -494,7 +494,7 @@ describe("validateCanStart", () => {
     expectCode(
       () =>
         validateCanStart(
-          makeCanStartInput({
+          makeStartInput({
             members: [
               member({ userId: "user-1", teamId: "team-1" }),
               member({ userId: "user-2", teamId: null }),
@@ -512,7 +512,7 @@ describe("validateCanStart", () => {
     );
 
     expectCode(
-      () => validateCanStart(makeCanStartInput({ members, roster })),
+      () => validateCanStart(makeStartInput({ members, roster })),
       "DUPLICATE",
     );
   });
@@ -524,7 +524,7 @@ describe("validateCanStart", () => {
     );
 
     expectCode(
-      () => validateCanStart(makeCanStartInput({ members, roster })),
+      () => validateCanStart(makeStartInput({ members, roster })),
       "DUPLICATE",
     );
   });
@@ -539,7 +539,7 @@ describe("validateCanStart", () => {
     );
 
     expectCode(
-      () => validateCanStart(makeCanStartInput({ members, roster })),
+      () => validateCanStart(makeStartInput({ members, roster })),
       "INVALID_TEAM",
     );
   });
@@ -550,7 +550,7 @@ describe("validateCanStart", () => {
     expectCode(
       () =>
         validateCanStart(
-          makeCanStartInput({
+          makeStartInput({
             members: [member({ userId: "user-1", teamId: roster[0]! })],
             roster,
           }),
@@ -560,11 +560,11 @@ describe("validateCanStart", () => {
   });
 
   it("ignores removed members without teams", () => {
-    const input = makeCanStartInput();
+    const input = makeStartInput();
 
     expect(() =>
       validateCanStart(
-        makeCanStartInput({
+        makeStartInput({
           members: [
             ...input.members,
             member({ userId: "user-removed", status: "removed", teamId: null }),
@@ -575,11 +575,11 @@ describe("validateCanStart", () => {
   });
 
   it("ignores teams held by removed members when checking duplicates", () => {
-    const input = makeCanStartInput();
+    const input = makeStartInput();
 
     expect(() =>
       validateCanStart(
-        makeCanStartInput({
+        makeStartInput({
           members: [
             ...input.members,
             member({

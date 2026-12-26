@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { doubleRoundRobin, type FixtureDraft } from "./schedularGenerator";
+import { doubleRoundRobin, type FixtureDraft } from "./schedularGenerator.ts";
 
 function makeTeams(count: number): string[] {
   return Array.from({ length: count }, (_, index) => `team-${index + 1}`);
