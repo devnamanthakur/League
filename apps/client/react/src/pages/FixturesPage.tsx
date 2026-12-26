@@ -1,6 +1,7 @@
 import type { Fixture, FixtureWithResult, SaveFixturesResponse } from "@league/shared";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { FixturesTable } from "@/components/league-table";
 
 export function FixturePage() {
   const [fixture, setFixture] = useState<FixtureWithResult[]>([]);
@@ -19,6 +20,7 @@ export function FixturePage() {
           setErrorMessage(
             problem.message ?? "There was an error loading the fixtures",
           );
+          return
         }
 
         const data = (await response.json()) as SaveFixturesResponse
@@ -51,19 +53,9 @@ export function FixturePage() {
       ) : fixture.length == 0 ? (
         <p>there are no fixtures for this save</p>
       ) : (
-        <ul>
-            {fixture.map((fixture)=>(
-                <li key={fixture.fixtureId}>
-                    <span> Home Team - {fixture.homeTeamName} Away team -{fixture.awayTeamName}
-                        Match day-{fixture.matchDay}
-                    </span>
-                    <span></span>
-                </li>
-            ))}
-        </ul>
+        <FixturesTable fixtures={fixture} />
       )}
     </main>
   );
 }
-
 
