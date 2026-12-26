@@ -11,15 +11,18 @@ the React client's tooling: `vue-router` for `react-router`, `pinia` for
 ```sh
 pnpm dev           # dev server on http://localhost:5174 (proxies /api to :8000)
 pnpm build         # type-check and build for production
+pnpm start         # run the production build (delegates to `build`)
 pnpm preview       # preview the production build on http://localhost:4174
 pnpm typecheck     # vue-tsc --build
-pnpm lint          # eslint . --fix --cache
-pnpm format        # prettier --write .
-pnpm format:check  # prettier --check .
+pnpm lint          # type-aware ESLint check
+pnpm lint:fix      # apply safe ESLint fixes
+pnpm clean         # remove dist/, coverage/, and local build caches
 ```
 
 From the repo root, `pnpm dev` runs the server and both clients in parallel;
-the React client keeps port 5173 and the Vue client uses 5174.
+the React client keeps port 5173 and the Vue client uses 5174. Root
+`pnpm preview` serves both built clients, and `pnpm clean` cleans every
+workspace.
 
 ## Layout
 
