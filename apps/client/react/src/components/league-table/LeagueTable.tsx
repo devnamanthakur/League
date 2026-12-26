@@ -1,4 +1,14 @@
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
 export interface LeagueColumn<T> {
@@ -35,79 +45,69 @@ export function LeagueTable<T>({
   className,
 }: LeagueTableProps<T>) {
   return (
-    <div
-      className={cn(
-        "overflow-x-auto rounded-lg border border-border bg-card text-card-foreground",
-        className,
-      )}
-    >
-      <table className="w-full border-collapse text-sm">
+    <Card className={cn("gap-0 overflow-hidden py-0", className)}>
+      <Table>
         {caption && (
-          <caption className="border-b border-border px-4 py-3 text-left font-medium">
+          <TableCaption className="caption-top mt-0 border-b px-4 py-3 text-left font-medium text-foreground">
             {caption}
-          </caption>
+          </TableCaption>
         )}
-        <thead>
-          <tr className="border-b border-border bg-muted/60">
+        <TableHeader>
+          <TableRow>
             {columns.map((column) => (
-              <th
+              <TableHead
                 key={column.id}
                 scope="col"
                 className={cn(
-                  "px-4 py-2.5 font-medium whitespace-nowrap text-muted-foreground",
+                  "px-4 text-muted-foreground",
                   column.align === "end" ? "text-right" : "text-left",
                   column.headerClassName,
                 )}
               >
                 {column.header}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            emptyMessage && (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-6 text-center text-muted-foreground"
-                >
-                  {emptyMessage}
-                </td>
-              </tr>
-            )
-          ) : (
-            rows.map((row) => (
-              <tr
-                key={getRowKey(row)}
-                className="border-b border-border/70 last:border-b-0 hover:bg-muted/40"
-              >
-                {columns.map((column) => {
-                  const content = column.cell(row);
-                  const classes = cn(
-                    "px-4 py-2.5 align-middle",
-                    column.align === "end" && "text-right tabular-nums",
-                    column.cellClassName,
-                  );
-                  return column.id === rowHeaderColumnId ? (
-                    <th
-                      key={column.id}
-                      scope="row"
-                      className={cn(classes, "text-left font-normal")}
-                    >
-                      {content}
-                    </th>
-                  ) : (
-                    <td key={column.id} className={classes}>
-                      {content}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0
+            ? emptyMessage && (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="px-4 py-6 text-center text-muted-foreground"
+                  >
+                    {emptyMessage}
+                  </TableCell>
+                </TableRow>
+              )
+            : rows.map((row) => (
+                <TableRow key={getRowKey(row)}>
+                  {columns.map((column) => {
+                    const content = column.cell(row);
+                    const classes = cn(
+                      "px-4",
+                      column.align === "end" && "text-right tabular-nums",
+                      column.cellClassName,
+                    );
+                    return column.id === rowHeaderColumnId ? (
+                      <TableHead
+                        key={column.id}
+                        scope="row"
+                        className={cn("h-auto font-normal", classes)}
+                      >
+                        {content}
+                      </TableHead>
+                    ) : (
+                      <TableCell key={column.id} className={classes}>
+                        {content}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }
